@@ -40,7 +40,7 @@ try {
   await mkdir(mail, { recursive: true, mode: 0o700 });
   await writeFile(resolve(directory, "tsconfig.json"), JSON.stringify({ extends: "../../tsconfig.json", compilerOptions: { baseUrl: resolve(".") }, include: ["../../next-env.d.ts", "../../src/**/*.ts", "../../src/**/*.tsx"], exclude: ["../../node_modules"] }), { mode: 0o600 });
   const child = spawn(process.execPath, ["node_modules/@playwright/test/cli.js", "test", ...selectors], {
-    env: { ...process.env, DEBUG: "", PWDEBUG: "", UNLINKED_E2E_RUN_ID: run, UNLINKED_E2E_PORT: port, AUTH_MAIL_CAPTURE_DIR: mail,MEDIA_STORAGE_PROVIDER:"local",MEDIA_TEST_STORAGE_DIR:media,VIDEO_PROCESSING_ENABLED:"local", BETTER_AUTH_SECRET: randomBytes(48).toString("hex") }, stdio: "inherit",
+    env: { ...process.env, DEBUG: "", PWDEBUG: "", UNLINKED_E2E_DESKTOP_WEBKIT: selectors.includes("--project=desktop-webkit") ? "1" : "", UNLINKED_E2E_RUN_ID: run, UNLINKED_E2E_PORT: port, AUTH_MAIL_CAPTURE_DIR: mail,MEDIA_STORAGE_PROVIDER:"local",MEDIA_TEST_STORAGE_DIR:media,VIDEO_PROCESSING_ENABLED:"local", BETTER_AUTH_SECRET: randomBytes(48).toString("hex") }, stdio: "inherit",
   });
   const interrupt = () => child.kill("SIGTERM");
   process.once("SIGINT", interrupt); process.once("SIGTERM", interrupt);

@@ -70,6 +70,7 @@ test("retention monitoring distinguishes apply success from previews, failures, 
 
 test("browser selectors cannot override isolated configuration or enable secret-bearing diagnostics", () => {
   assert.deepEqual(browserTestOptions(["--project=mobile-webkit", "-g", "verified onboarding"]), ["--project=mobile-webkit", "-g", "verified onboarding"]);
+  assert.deepEqual(browserTestOptions(["--project=desktop-webkit"]), ["--project=desktop-webkit"]);
   for (const args of [["--grep", "--trace=on"], ["--trace=on"], ["--reporter=html"], ["--config=other.ts"], ["--output=public"], ["--debug"], ["--grep"], ["--project=other"], ["--grep", "x".repeat(201)]]) assert.throws(() => browserTestOptions(args));
 });
 

@@ -7,3 +7,4 @@
 - **Trust and operations.** Added reporting, moderator workflows, invite-only registration, and account deletion with session revocation.
 - **Participation.** Added Stories, Daily Pulse, Open Loops, ranked discovery, and Weekly Reveal.
 - **Release polish.** Refined desktop and mobile navigation, neutral light and dark themes, keyboard accessibility, security headers, and account flows.
+- **Portfolio qualification.** Stabilized the Discovery browser test and added an opt-in desktop WebKit run. [Validation details](docs/validation.md)

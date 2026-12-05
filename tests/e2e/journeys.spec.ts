@@ -434,20 +434,48 @@ test('account interfaces: settings hierarchy, public privacy, account confirmati
  const zoom=await page.addStyleTag({content:'body { zoom:2; }'});await page.setViewportSize({width:1440,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);await zoom.evaluate(el=>{el.parentNode?.removeChild(el);});await page.setViewportSize({width:720,height:450});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);
 });
 
-async function captureDiscoveryUI(page:Page,screen:string,stage:string){
+async function captureDiscoveryUI(page: Page, screen: string, stage: string) {
+ const themeControl = page.getByRole('combobox', { name: 'Theme', exact: true });
  await expect(page.getByRole('main').locator('[aria-busy=true]')).toHaveCount(0);
- const measurements:unknown[]=[];
- for(const theme of ['light','dark']){
-  await page.getByRole('combobox',{name:'Theme',exact:true}).selectOption(theme);
-  for(const width of [1440,1024,768,390,320]){
-   await page.setViewportSize({width,height:900});await page.evaluate(()=>document.fonts.ready);
-   const geometry=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,mainWidth:document.querySelector('main')!.getBoundingClientRect().width}));measurements.push({theme,width,...geometry});
-   if(stage==='after')expect(geometry.scroll).toBeLessThanOrEqual(geometry.viewport);
-   if(width===1440||width===390){await scanInsider(page,`discovery-${stage}-${screen}-${theme}-${width}`);await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:`.tmp/phase-2f5a/${stage}-${screen}-${theme}-${width}-${test.info().project.name}.png`,fullPage:true,caret:'initial',animations:'disabled'});}
+ await expect(themeControl).toBeEnabled();
+ const measurements: { theme: string; width: number; viewport: number; scroll: number; mainWidth: number }[] = [];
+ for (const theme of ['light', 'dark']) {
+  await themeControl.selectOption(theme);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+  for (const width of [1440, 1024, 768, 390, 320]) {
+   await page.setViewportSize({ width, height: 900 });
+   const geometry = await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+    return {
+     viewport: document.documentElement.clientWidth,
+     scroll: document.documentElement.scrollWidth,
+     mainWidth: document.querySelector('main')!.getBoundingClientRect().width,
+    };
+   });
+   measurements.push({ theme, width, ...geometry });
+   if (stage === 'after') expect(geometry.scroll).toBeLessThanOrEqual(geometry.viewport);
+   if (width === 1440 || width === 390) {
+    await test.step(`Check ${screen} in ${theme} at ${width}px`, async () => {
+     await scanInsider(page, `discovery-${stage}-${screen}-${theme}-${width}`);
+     await page.evaluate(() => scrollTo({ top: 0, left: 0, behavior: 'instant' }));
+     await page.screenshot({
+      path: `.tmp/phase-2f5a/${stage}-${screen}-${theme}-${width}-${test.info().project.name}.png`,
+      fullPage: true, scale: 'css', caret: 'initial', animations: 'disabled',
+     });
+    });
+   }
   }
-  if(stage==='after'){await page.setViewportSize({width:1440,height:900});const zoom=await page.addStyleTag({content:'body {zoom:2}'});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);await zoom.evaluate(el=>{el.parentNode?.removeChild(el);});await page.setViewportSize({width:720,height:450});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);}
+  if (stage === 'after') {
+   await page.setViewportSize({ width: 1440, height: 900 });
+   const zoom = await page.addStyleTag({ content: 'body {zoom:2}' });
+   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+   await zoom.evaluate(el => { el.parentNode?.removeChild(el); });
+   await page.setViewportSize({ width: 720, height: 450 });
+   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  }
  }
- await writeFile(`.tmp/phase-2f5a/${stage}-${screen}-measurements-${test.info().project.name}.json`,JSON.stringify(measurements,null,2));
+ await writeFile(`.tmp/phase-2f5a/${stage}-${screen}-measurements-${test.info().project.name}.json`, JSON.stringify(measurements, null, 2));
 }
 test('discovery interfaces: real Explore, sourced companies and interview forms across themes and viewports',async({page,baseURL})=>{
  const stage=process.env.UNLINKED_DISCOVERY_CAPTURE==='before'?'before':'after',errors:string[]=[];
@@ -461,6 +489,8 @@ test('discovery interfaces: real Explore, sourced companies and interview forms 
  const routes=[['explore-posts','/explore?q=Synthetic&type=posts'],['explore-profiles',`/explore?q=${user.username}&type=profiles`],['explore-rooms','/explore?q=Breakroom&type=rooms'],['explore-companies','/explore?q=Synthetic&type=companies'],['companies-results','/companies?q=Synthetic'],['company',`/companies/${slug}`],['interviews-results','/interviews?q=Synthetic&stage=portfolio&outcome=pending'],['interview-new','/interviews/new'],['interview-edit',`/interviews/${id}/edit`],['interview-detail',`/posts/${id}`]];
  for(const [screen,path]of routes){await page.goto(path);await expect(page.getByRole('heading',{level:1})).toBeVisible();if(screen==='interview-new'||screen==='interview-edit')await expect(page.getByLabel('Target role/title',{exact:true})).toBeVisible();await expect(page.getByText(user.email,{exact:true})).toHaveCount(0);await captureDiscoveryUI(page,screen,stage);}
  await page.goto('/explore');
+ const themeControl = page.getByRole('combobox', { name: 'Theme', exact: true });
+ await expect(themeControl).toBeEnabled();
  await page.getByLabel('Search public conversations',{exact:true}).fill('Synthetic');
  await page.getByRole('combobox',{name:'Result type',exact:true}).selectOption('companies');
  await page.getByRole('main').getByRole('button',{name:'Search',exact:true}).focus();
@@ -472,9 +502,11 @@ test('discovery interfaces: real Explore, sourced companies and interview forms 
  await expect(page.getByRole('heading',{level:1})).toHaveText(name);
  await page.goBack();
  await expect(page).toHaveURL(/type=companies/);
+ await expect(themeControl).toBeEnabled();
  await expect(page.getByRole('list',{name:'Search results',exact:true})).toBeVisible();
  await expect(page.getByRole('list',{name:'Search results',exact:true}).getByRole('link',{name,exact:true})).toBeVisible();
  await page.reload();
+ await expect(themeControl).toBeEnabled();
  await expect(page.getByRole('list',{name:'Search results',exact:true}).getByRole('link',{name,exact:true})).toBeVisible();
  await page.goto(`/interviews/${id}/edit`);await expect(page.getByLabel('Target role/title',{exact:true})).toHaveValue('Synthetic theatre workshop lead');await expect(page.getByRole('button',{name:'Save changes',exact:true})).toBeDisabled();
  if(stage==='after'){
@@ -483,8 +515,8 @@ test('discovery interfaces: real Explore, sourced companies and interview forms 
   await page.goto('/interviews/new');await expect(page.getByLabel('Target role/title',{exact:true})).toBeVisible();await page.getByRole('button',{name:'Publish interview experience',exact:true}).focus();await page.keyboard.press('Enter');await expect(page.locator('#interview-error')).toBeFocused();await page.getByRole('link',{name:'Review this field',exact:true}).focus();await page.keyboard.press('Enter');await expect(page.getByLabel('Target role/title',{exact:true})).toBeFocused();await scanInsider(page,'discovery-invalid-form');
   await page.goto('/explore?q=x');await expect(page.getByRole('main').getByRole('alert')).toBeVisible();await page.getByRole('link',{name:'Start a new search',exact:true}).click();await expect(page.getByLabel('Search public conversations',{exact:true})).toHaveValue('');
  }
- expect(errors).toEqual([]);
  const removed=await page.request.post('/api/account/delete',{headers:{origin:baseURL!,'Idempotency-Key':randomUUID()},data:{password:user.password,confirmation:'DELETE'}});expect(removed.status()).toBe(200);expect((await page.request.get(`/api/posts/${id}`)).status()).toBe(404);
+ expect(errors).toEqual([]);
 });
 
 test('full-window shell: reading measure, media, viewport widths and theme navigation',async({page})=>{

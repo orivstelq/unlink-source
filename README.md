@@ -64,7 +64,7 @@ npm test
 npm run build
 ```
 
-Run `npm run test:db` against the configured disposable test database before `npm run test:e2e`. Install the Playwright browsers for the browser suite.
+Run `npm run test:db` against the configured disposable test database before `npm run test:e2e`. Install the Playwright browsers for the browser suite. See [release validation](docs/validation.md) for the targeted Discovery commands and coverage limits.
 
 ## License
 
