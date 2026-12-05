@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import{randomBytes,randomUUID}from'node:crypto';
+import{issueInsiderContext,validInsiderContext}from'../src/lib/insider-context';
+const secret=randomBytes(48).toString('hex'),session=randomUUID();
+test('Insider view preconditions are randomized and contain no reversible identity or time payload',()=>{const one=issueInsiderContext(session,secret),two=issueInsiderContext(session,secret);assert.notEqual(one,two);for(const value of[one,two]){assert.ok(validInsiderContext(value,session,secret));assert.ok(!value.includes(session));assert.ok(!value.includes(secret));assert.equal(value.split('.').length,2);}});
+test('Insider view preconditions reject switched sessions, tampering and another signing key',()=>{const value=issueInsiderContext(session,secret);assert.equal(validInsiderContext(value,randomUUID(),secret),false);assert.equal(validInsiderContext(value,session,randomBytes(48).toString('hex')),false);assert.equal(validInsiderContext(value.slice(0,-1)+(value.endsWith('a')?'b':'a'),session,secret),false);});
+test('Insider view preconditions reject malformed input without becoming an authentication mechanism',()=>{for(const value of['','x'.repeat(1000),session,'NaN.x.x',issueInsiderContext(session,secret)+'.extra'])assert.equal(validInsiderContext(value,session,secret),false);});

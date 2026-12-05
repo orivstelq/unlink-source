@@ -1,0 +1,7 @@
+.panel { max-width:42rem; padding:clamp(16px,3vw,28px); }
+.panel h1 { font-weight:var(--weight-strong); letter-spacing:-.025em; margin:0; }
+.panel p { margin:10px 0 16px; color:var(--secondary); font-size:var(--type-body); }
+.actions { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; }
+.actions button,.actions a { display:inline-flex; align-items:center; min-height:44px; font-size:var(--type-nav); }
+.actions button { border:1px solid var(--control); border-radius:var(--radius-control); padding:8px 14px; background:var(--canvas); color:var(--text); }
+.actions button:hover { background:var(--hover); }

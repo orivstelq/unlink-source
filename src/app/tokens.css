@@ -1,0 +1,86 @@
+/* Semantic palette for every application surface, including the local preview. */
+:root {
+  color-scheme: light;
+  --canvas: #FFFFFF;
+  --surface: #F7F7F7;
+  --inset: #EFEFEF;
+  --text: #1C1C1C;
+  --secondary: #484848;
+  --muted: #575757;
+  --line: #D8D8D8;
+  --control: #777777;
+  --hover: #EEEEEE;
+  --selected: #E5E5E5;
+  --focus: #2854A7;
+  --primary: #1C1C1C;
+  --on-primary: #FFFFFF;
+  --overlay: rgb(0 0 0 / 66%);
+  --media-background: #131313;
+  --media-text: #FFFFFF;
+  --disabled-background: var(--inset);
+  --disabled-text: var(--secondary);
+
+  --type-meta: 0.8125rem;
+  --type-nav: 0.875rem;
+  --type-body: 0.9375rem;
+  --type-reading: 1.0625rem;
+  --type-post: 1.25rem;
+  --type-page: 2rem;
+  --type-home: 3.25rem;
+  --leading-body: 1.5;
+  --leading-reading: 1.65;
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-strong: 600;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-control: 5px;
+  --interaction: 150ms ease-out;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #131313;
+  --surface: #1A1A1A;
+  --inset: #202020;
+  --text: #F4F4F4;
+  --secondary: #CECECE;
+  --muted: #AEAEAE;
+  --line: #383838;
+  --control: #8B8B8B;
+  --hover: #252525;
+  --selected: #303030;
+  --focus: #A8BFFF;
+  --primary: #F3F3F3;
+  --on-primary: #171717;
+}
+
+/* CSS-only fallback when scripting/storage is unavailable. No separate preview theme. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --canvas: #131313;
+    --surface: #1A1A1A;
+    --inset: #202020;
+    --text: #F4F4F4;
+    --secondary: #CECECE;
+    --muted: #AEAEAE;
+    --line: #383838;
+    --control: #8B8B8B;
+    --hover: #252525;
+    --selected: #303030;
+    --focus: #A8BFFF;
+    --primary: #F3F3F3;
+    --on-primary: #171717;
+  }
+}
+
+@media (max-width: 600px) {
+  :root { --type-page: 1.625rem; --type-home: 2.25rem; --type-post: 1.1875rem; }
+}

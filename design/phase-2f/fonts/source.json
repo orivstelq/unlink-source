@@ -1,0 +1,29 @@
+{
+  "repository": "https://github.com/IBM/plex",
+  "revision": "bc6a7e4b37634eb79785d59781893db63ee3edcb",
+  "license": "OFL-1.1",
+  "licenseUrl": "https://raw.githubusercontent.com/IBM/plex/bc6a7e4b37634eb79785d59781893db63ee3edcb/LICENSE.txt",
+  "licenseSha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+  "unmodified": true,
+  "subset": "official Latin1; other scripts use fallback in this prototype",
+  "files": [
+    {
+      "file": "IBMPlexSans-Medium-Latin1.woff2",
+      "url": "https://raw.githubusercontent.com/IBM/plex/bc6a7e4b37634eb79785d59781893db63ee3edcb/packages/plex-sans/fonts/split/woff2/IBMPlexSans-Medium-Latin1.woff2",
+      "bytes": 22304,
+      "sha256": "668a0d9eabbfac0925f431988f56222b8b989ad66a0a78e91bc5889f73fe274a"
+    },
+    {
+      "file": "IBMPlexSans-Regular-Latin1.woff2",
+      "url": "https://raw.githubusercontent.com/IBM/plex/bc6a7e4b37634eb79785d59781893db63ee3edcb/packages/plex-sans/fonts/split/woff2/IBMPlexSans-Regular-Latin1.woff2",
+      "bytes": 21300,
+      "sha256": "bdb53f2af84b15e0a742428f5e199dacc3e6fd60776f0aebd9f700e2c97c960f"
+    },
+    {
+      "file": "IBMPlexSans-SemiBold-Latin1.woff2",
+      "url": "https://raw.githubusercontent.com/IBM/plex/bc6a7e4b37634eb79785d59781893db63ee3edcb/packages/plex-sans/fonts/split/woff2/IBMPlexSans-SemiBold-Latin1.woff2",
+      "bytes": 22736,
+      "sha256": "8251b7fc61b580c2f52550fa69b3c49fb94fc333815ad301ca6b1f6d15420f85"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+import { FOLLOW_UP_OUTCOMES,CAREER_STAGES,type StructuredContent as Content } from '@/lib/structured-post-policy';
+import styles from './reading.module.css';
+import structuredStyles from './structured-posts.module.css';
+export function StructuredContent({content,body}:{content:Content;body:string}){
+ if(content.kind==='crossroads')return <section className={structuredStyles.content} aria-label="Crossroads"><p className={styles.context}>Crossroads · Personal decision{content.field?` · ${content.field.name}`:''}</p><h2>Context and priorities</h2><p className={styles.body}>{body}</p><h2>Choices and trade-offs</h2><ol>{content.crossroads.choices.map((choice,index)=><li key={index}><h3>{choice.name}</h3><p className={styles.body}>{choice.tradeoffs}</p></li>)}</ol>{content.crossroads.question&&<section><h2>Constraints or question</h2><p className={styles.body}>{content.crossroads.question}</p></section>}{content.crossroads.followUp&&<section aria-label="Update from the original author"><h2>Update from the original author</h2><p className={styles.context}>Self-reported. This does not verify an outcome or predict someone else’s results.</p>{content.followUpEditedAt&&<p className={styles.context}>Updated <time dateTime={content.followUpEditedAt}>{new Date(content.followUpEditedAt).toLocaleString('en-GB',{timeZone:'UTC'})} UTC</time></p>}{content.crossroads.followUp.outcome&&<p>{FOLLOW_UP_OUTCOMES[content.crossroads.followUp.outcome]}</p>}{content.crossroads.followUp.narrative&&<p className={styles.body}>{content.crossroads.followUp.narrative}</p>}</section>}<p className={styles.context}>Share relevant experience and uncertainty. Likes are not votes for a choice.</p></section>;
+ const note=content.fieldNote;
+ return <section className={structuredStyles.content} aria-label="Field Note"><p className={styles.context}>Field Note · Self-reported experience{content.field?` · ${content.field.name}`:''}</p>
+ {(note.context||note.careerStage)&&<p className={styles.context}>{[note.context,note.careerStage?CAREER_STAGES[note.careerStage]:null].filter(Boolean).join(' · ')}</p>}
+ <h2>What the work is like</h2><p className={styles.body}>{body}</p>
+ {([['surprise','What surprised me'],['misconceptions','Common misconceptions'],['wishKnown','What I wish I knew'],['advice','Advice for newcomers']] as const).map(([key,title])=>note[key]?<section key={key}><h2>{title}</h2><p className={styles.body}>{note[key]}</p></section>:null)}
+ </section>;
+}

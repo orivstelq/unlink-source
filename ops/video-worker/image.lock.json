@@ -1,0 +1,19 @@
+{
+  "imageId": "sha256:2902d902e006598a71e528863e461f4c4764ffbdafe514b90470a8443717eb39",
+  "registryDigest": null,
+  "platform": "linux/arm64",
+  "base": "docker.io/library/debian@sha256:24a01011d10eba3a023bc8585b9650b8b29021240d4217c05b905e09ef4a5232",
+  "baseIndexDigest": "sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2",
+  "baseSourceRevision": "3b26c3995c7fae47d95ba678632a3520e97054f7",
+  "debianSnapshot": "20261113T000000Z",
+  "ffmpegPackage": "7:7.1.5-0+deb13u1",
+  "pythonMetaPackage": "python3=3.13.5-1",
+  "libseccompPackage": "libseccomp2=2.6.0-2",
+  "sourceSha256": {
+    "Dockerfile": "9441eb3f59ccb53860f9891935120a0e00e25968b963490d40536778684a870a",
+    ".dockerignore": "b2be34b4f2a3cfbf2980f8154977b33349077171c2a9ddbb061098e433449f5f",
+    "probe.py": "63f39a52c42ea311e75066798ddd897f66f53d9dfbad47537ae28f24ad7ce000",
+    "capacity.py": "90dac453392f47b1787e8d2336b4f3348f14fff9a9eddc7d801353394c2c3002",
+    "transcode.py": "d7b9d36e91152acccc3807e3d817382a74534496aab382ee71fa894d1ef88c7d"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "projectId": "00000000-0000-4000-8000-000000000001",
+  "environmentId": "00000000-0000-4000-8000-000000000002",
+  "environmentName": "qualification",
+  "region": "us-east4-eqdc4a",
+  "durationHours": 2,
+  "emergencyHours": 24,
+  "experimentCeilingUsd": 35,
+  "monthlyCeilingUsd": 50,
+  "taxAndDelayReserveUsd": 5,
+  "externalStorageReserveUsd": 1,
+  "egressGb": 0.25,
+  "databaseImage": "ghcr.io/ncontiero/postgres-ssl@sha256:adb3c9aa16cb7af036e638b163e3b8912971e4c6dff11392fdef04427250086a",
+  "platform": "linux/amd64",
+  "imageProvenanceApproved": false,
+  "workerImage": null,
+  "externalDestination": null,
+  "custodyApproval": null,
+  "executionAuthorization": null
+}

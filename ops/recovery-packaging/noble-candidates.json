@@ -1,0 +1,83 @@
+{
+  "scope": "local Noble database candidate only; no release/provider approval",
+  "platforms": {
+    "linux/arm64": {
+      "platform": "linux/arm64",
+      "buildId": "3e3000000003",
+      "ubuntu": "docker.io/library/ubuntu@sha256:cd04f18ea6639206fcecf4c148bde909cd08098e1d0569117c2af59242059558",
+      "entrypointSource": "docker.io/library/postgres@sha256:e6bb6bb75193a073127c65d9b002789653507ef3db1dff4242c5a9a17cf3ed40",
+      "workerBuildId": "3e1000000005",
+      "workerArtifact": "sha256:db0895693e7f40c945ca82e87308888d9aa6ca4de98a58542bda31c7bd2dc199",
+      "databaseArtifact": "sha256:af96281bd23755d8d3267c7c8c745f6a4f8052c7a78028b22b538d9eb6a0e50e",
+      "postgres": "sha256:af96281bd23755d8d3267c7c8c745f6a4f8052c7a78028b22b538d9eb6a0e50e",
+      "postgresVersion": "17.12",
+      "libpqPackage": "18.7-1.pgdg24.04+2",
+      "libxml2Package": "2.9.14+dfsg-1.3ubuntu3.10",
+      "libxml2VendorFixedMinimum": "2.9.14+dfsg-1.3ubuntu3.8",
+      "serverOpenSSL": "3.0.13-0ubuntu3.16",
+      "publisherSignatureVerification": "BLOCKED",
+      "imageCveScan": "LOCAL SCAN: 0 Critical, 0 High, 169 Medium, 15 Low, 4 Negligible; no ignored matches; remaining findings UNRESOLVED; release NO_GO",
+      "localRecovery": "PASS 24/24 on native Linux ARM64; no provider qualification",
+      "xmlCveDisposition": "VENDOR_FIXED: CVE-2026-6653; Ubuntu USN-8456-1, installed package newer than fixed minimum",
+      "runtimePackageCount": 137
+    },
+    "linux/amd64": {
+      "platform": "linux/amd64",
+      "buildId": "3e3000000004",
+      "ubuntu": "docker.io/library/ubuntu@sha256:9a04f13b3f80ef056361e30868593b1cfd2279fe19e4081cb93a90bf56819d6a",
+      "entrypointSource": "docker.io/library/postgres@sha256:e711be2c7ff64c9eb8883fc87571621be6caa2f943d825a49e5d20ac5b0221d7",
+      "workerBuildId": "3e1000000006",
+      "workerArtifact": "sha256:c831b854d71fc611c9d0055ba7166f95ae8f83ed832234bef067f40ec53cc964",
+      "databaseArtifact": "sha256:21d98f7e7780416159af2ce34aecdb8bb6fb13b0be6430423fe16f14de284e32",
+      "postgres": "sha256:21d98f7e7780416159af2ce34aecdb8bb6fb13b0be6430423fe16f14de284e32",
+      "postgresVersion": "17.12",
+      "libpqPackage": "18.7-1.pgdg24.04+2",
+      "libxml2Package": "2.9.14+dfsg-1.3ubuntu3.10",
+      "libxml2VendorFixedMinimum": "2.9.14+dfsg-1.3ubuntu3.8",
+      "serverOpenSSL": "3.0.13-0ubuntu3.16",
+      "publisherSignatureVerification": "BLOCKED",
+      "imageCveScan": "LOCAL SCAN: 0 Critical, 0 High, 169 Medium, 15 Low, 4 Negligible; no ignored matches; remaining findings UNRESOLVED; release NO_GO",
+      "localRecovery": "PASS 24/24; AMD64 is emulated; no provider qualification",
+      "xmlCveDisposition": "VENDOR_FIXED: CVE-2026-6653; Ubuntu USN-8456-1, installed package newer than fixed minimum",
+      "runtimePackageCount": 137
+    }
+  },
+  "failedCandidates": {
+    "linux/arm64": {
+      "platform": "linux/arm64",
+      "buildId": "3e3000000001",
+      "ubuntu": "docker.io/library/ubuntu@sha256:cd04f18ea6639206fcecf4c148bde909cd08098e1d0569117c2af59242059558",
+      "entrypointSource": "docker.io/library/postgres@sha256:e6bb6bb75193a073127c65d9b002789653507ef3db1dff4242c5a9a17cf3ed40",
+      "workerBuildId": "3e1000000005",
+      "workerArtifact": "sha256:db0895693e7f40c945ca82e87308888d9aa6ca4de98a58542bda31c7bd2dc199",
+      "databaseArtifact": "sha256:b48152ba7680a917a490c095efae76773ceefe5587a491c8b407267198a20b25",
+      "postgres": "sha256:b48152ba7680a917a490c095efae76773ceefe5587a491c8b407267198a20b25",
+      "postgresVersion": "17.12",
+      "libpqPackage": "18.7-1.pgdg24.04+2",
+      "libxml2Package": "2.9.14+dfsg-1.3ubuntu3.10",
+      "libxml2VendorFixedMinimum": "2.9.14+dfsg-1.3ubuntu3.8",
+      "serverOpenSSL": "3.0.13-0ubuntu3.16",
+      "publisherSignatureVerification": "BLOCKED",
+      "imageCveScan": "NOT TESTED",
+      "failure": "Entry-point initialization directory missing; ARM64 startup failed before initdb; AMD64 not runtime-tested"
+    },
+    "linux/amd64": {
+      "platform": "linux/amd64",
+      "buildId": "3e3000000002",
+      "ubuntu": "docker.io/library/ubuntu@sha256:9a04f13b3f80ef056361e30868593b1cfd2279fe19e4081cb93a90bf56819d6a",
+      "entrypointSource": "docker.io/library/postgres@sha256:e711be2c7ff64c9eb8883fc87571621be6caa2f943d825a49e5d20ac5b0221d7",
+      "workerBuildId": "3e1000000006",
+      "workerArtifact": "sha256:c831b854d71fc611c9d0055ba7166f95ae8f83ed832234bef067f40ec53cc964",
+      "databaseArtifact": "sha256:a56253124a761fed5245fa8ee773395cf29515efdf10e6178ec93b892318cc7e",
+      "postgres": "sha256:a56253124a761fed5245fa8ee773395cf29515efdf10e6178ec93b892318cc7e",
+      "postgresVersion": "17.12",
+      "libpqPackage": "18.7-1.pgdg24.04+2",
+      "libxml2Package": "2.9.14+dfsg-1.3ubuntu3.10",
+      "libxml2VendorFixedMinimum": "2.9.14+dfsg-1.3ubuntu3.8",
+      "serverOpenSSL": "3.0.13-0ubuntu3.16",
+      "publisherSignatureVerification": "BLOCKED",
+      "imageCveScan": "NOT TESTED",
+      "failure": "Entry-point initialization directory missing; ARM64 startup failed before initdb; AMD64 not runtime-tested"
+    }
+  }
+}

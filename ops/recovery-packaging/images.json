@@ -1,0 +1,12 @@
+{
+  "scope": "disposable local experiment only; no cloud approval",
+  "platform": "linux/arm64",
+  "postgres": "docker.io/library/postgres@sha256:783f838eb1cd91c8371dca3569c21c4eed2df03e18fbc430240ab36a5e030e9e",
+  "node": "docker.io/library/node@sha256:5f8fabfed57b75127de2f584593d67a9e8c90e6b0f65652871f9ef0f759c0299",
+  "postgresSource": "https://github.com/docker-library/postgres/tree/ac9627dcf544a8454f212a12ddeebfcdc0803d3e/17/bookworm",
+  "nodeSource": "https://github.com/nodejs/docker-node/tree/1274f3ee37d4d0e59d308ea25b83d9e21e4db862/24/bookworm-slim",
+  "publisherSignatureVerification": "BLOCKED",
+  "imageCveScan": "BLOCKED",
+  "libpqVersion": 180007,
+  "libpqPackage": "18.7-1.pgdg12+2"
+}

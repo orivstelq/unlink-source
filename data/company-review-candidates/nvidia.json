@@ -1,0 +1,45 @@
+{
+  "action": "save",
+  "requestId": "a1b19db4-ab26-40fd-9549-b12cb483b611",
+  "payload": {
+    "id": null,
+    "version": 0,
+    "companyId": null,
+    "companyVersion": 0,
+    "correctionId": null,
+    "proposed": {
+      "slug": "nvidia",
+      "name": "NVIDIA",
+      "website": "https://www.nvidia.com/",
+      "industry": null,
+      "description": null,
+      "aliases": [],
+      "sourceType": "official_site",
+      "sourceUrl": "https://www.nvidia.com/en-us/about-nvidia/",
+      "reviewedAt": "2026-11-13T05:04:10.000Z",
+      "status": "active",
+      "mergedIntoId": null
+    },
+    "provenance": {
+      "name": {
+        "url": "https://www.nvidia.com/en-us/about-nvidia/",
+        "checkedAt": "2026-11-13T05:04:10.000Z",
+        "sourceType": "official_site",
+        "locator": "Company self-identification and official domain on the official About page"
+      },
+      "website": {
+        "url": "https://www.nvidia.com/en-us/about-nvidia/",
+        "checkedAt": "2026-11-13T05:04:10.000Z",
+        "sourceType": "official_site",
+        "locator": "Company self-identification and official domain on the official About page"
+      }
+    },
+    "rights": {
+      "status": "pending",
+      "basis": "Pending human assessment. Official About page supports the minimal name and homepage facts. Linked EU terms include copying, extraction and trademark restrictions; jurisdiction and permission remain unresolved. No descriptions, assets or licenses are inferred. Do not approve or publish until an authorized human resolves source use.",
+      "referenceUrl": "https://www.nvidia.com/en-eu/about-nvidia/terms-of-service/"
+    },
+    "operatorRef": "SOURCE-PREPARATION",
+    "reason": "Official sources inspected for candidate preparation only. No operator usage decision, reviewer approval or publication approval has been granted."
+  }
+}

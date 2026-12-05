@@ -1,0 +1,86 @@
+{
+  "name": "unlinked",
+  "version": "0.8.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || ^22.12.0 || >=24.0.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "prisma generate && next typegen && tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts tests/*.test.tsx",
+    "test:db": "prisma generate && node --conditions=react-server --import tsx --test --test-concurrency=1 tests/database.integration.ts && npm run test:interviews && npm run test:auth && npm run test:insider && npm run test:media && npm run test:videos && npm run test:activation && npm run test:structured && npm run test:shelves",
+    "test:interviews": "prisma generate && node --conditions=react-server --import tsx --test --test-concurrency=1 tests/interviews.integration.ts",
+    "test:auth": "prisma generate && node --import tsx --test --test-concurrency=1 tests/auth-http.integration.ts",
+    "db:generate": "prisma generate",
+    "db:validate": "prisma validate",
+    "db:setup": "tsx scripts/setup-databases.ts",
+    "db:migrate": "tsx scripts/migrate-databases.ts",
+    "db:grants": "tsx scripts/grant-database-access.ts",
+    "db:prune-posts": "tsx scripts/prune-post-submissions.ts",
+    "db:company-review": "tsx scripts/company-review.ts",
+    "db:company": "tsx scripts/manage-companies.ts",
+    "db:curator": "tsx scripts/manage-curators.ts",
+    "db:moderator": "tsx scripts/manage-moderators.ts",
+    "db:retention": "tsx scripts/prune-community-retention.ts",
+    "db:privacy-key": "tsx scripts/initialize-privacy-key.ts",
+    "db:privacy-ledger": "tsx scripts/privacy-ledger.ts",
+    "test:e2e": "prisma generate && tsx scripts/run-browser-tests.ts",
+    "ops:retention": "tsx scripts/retention-job.ts",
+    "ops:restore-drill": "tsx scripts/restore-drill.ts",
+    "test:ops": "node --import tsx --test --test-concurrency=1 tests/operations.integration.ts",
+    "test:performance": "prisma generate && node --conditions=react-server --import tsx scripts/performance-baseline.ts",
+    "test:insider": "prisma generate && node --conditions=react-server --import tsx --test --test-concurrency=1 tests/insider.integration.ts",
+    "test:insider-performance": "tsx scripts/insider-performance.ts",
+    "test:media": "prisma generate && node --conditions=react-server --import tsx --test --test-concurrency=1 tests/media.integration.ts",
+    "test:media-performance": "tsx scripts/media-performance.ts",
+    "test:videos": "prisma generate && node --conditions=react-server --import tsx --test --test-concurrency=1 tests/videos.integration.ts",
+    "ops:videos": "tsx scripts/process-videos.ts",
+    "test:video-isolation": "python3 -B scripts/verify-video-worker.py --confirm-disposable-probes",
+    "test:activation": "prisma generate && node --conditions=react-server --import tsx --test --test-concurrency=1 tests/community-activation.integration.ts",
+    "ops:database-rehearsal": "tsx scripts/hardened-database-rehearsal.ts",
+    "ops:staging-preflight": "tsx scripts/staging-preflight.ts",
+    "test:shelves": "prisma generate && node --conditions=react-server --import tsx --test --test-concurrency=1 tests/shelves.integration.ts",
+    "test:structured": "prisma generate && node --conditions=react-server --import tsx --test --test-concurrency=1 tests/structured-posts.integration.ts"
+  },
+  "overrides": {
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "11.0.10"
+    },
+    "cross-spawn": "7.1.1",
+    "@prisma/config@7.10.1": {
+      "effect": "3.22.1"
+    }
+  },
+  "dependencies": {
+    "@better-auth/prisma-adapter": "1.7.22",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "better-auth": "1.7.22",
+    "dotenv": "17.4.2",
+    "lucide-react": "^0.468.0",
+    "next": "^16.0.0",
+    "pg": "8.23.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "server-only": "0.0.1",
+    "sharp": "0.35.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.0",
+    "@types/node": "^22.0.0",
+    "@types/pg": "8.23.1",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "axe-core": "4.14.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
+    "prisma": "7.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.7.0"
+  }
+}

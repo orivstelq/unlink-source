@@ -1,0 +1,18 @@
+{
+  "image": "docker.io/library/node@sha256:5f8fabfed57b75127de2f584593d67a9e8c90e6b0f65652871f9ef0f759c0299",
+  "reviewedTag": "24.22.3-bookworm-slim",
+  "nodeVersion": "v24.22.3",
+  "platform": "linux/arm64",
+  "source": "https://github.com/nodejs/docker-node/tree/1274f3ee37d4d0e59d308ea25b83d9e21e4db862/24/bookworm-slim",
+  "officialManifest": "https://github.com/docker-library/official-images/blob/master/library/node",
+  "reviewedAt": "2026-11-16",
+  "scope": "disposable local artifact rehearsal; not production approval or vulnerability attestation",
+  "amd64": {
+    "image": "docker.io/library/node@sha256:0e2646ab57e77b7a384a0cb59b6815b182c77e1f9c3ba36bd8435bd9c4e6680e",
+    "platform": "linux/amd64",
+    "cryptoImage": "docker.io/library/postgres@sha256:99d1a998c76487d3abb48b141505bda5dcf8089c0c4cd7be40f75de314fa32f0",
+    "nodeVersion": "v24.22.3",
+    "reviewedAt": "2026-11-18",
+    "manifestIndex": "sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54"
+  }
+}

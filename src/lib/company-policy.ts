@@ -1,0 +1,13 @@
+import { PostInputError, UUID_PATTERN, companySlug } from './post-policy';
+export const COMPANY_STATUSES=['active','inactive','merged','withdrawn'] as const;
+export { companySlug } from "./post-policy";
+export function companyRecordInput(value:Record<string,unknown>){
+ const fields=['id','version','name','slug','website','industry','description','aliases','sourceType','sourceUrl','reviewedAt','status','mergedIntoId'];
+ if(Object.keys(value).sort().join(',')!==fields.sort().join(',')||!(value.id===null||typeof value.id==='string'&&UUID_PATTERN.test(value.id))||!Number.isInteger(value.version)||Number(value.version)<0||Number(value.version)>2147483646)throw new PostInputError('Use exact company fields, ID and version.');
+ function text(v:unknown,max:number,optional=false){if(optional&&v===null)return null;if(typeof v!=='string'||!v.isWellFormed()||/[\u0000-\u001f\u007f]/u.test(v)||![...v.trim()].length||[...v.trim()].length>max)throw new PostInputError('Invalid company text.');return v.trim();}
+ function url(v:unknown,optional=false){if(optional&&v===null)return null;if(typeof v!=='string')throw new PostInputError('Use an HTTPS source.');let u;try{u=new URL(v);}catch{throw new PostInputError('Use an HTTPS source.');}if(u.protocol!=='https:'||u.username||u.password||u.port||u.search||u.hash||!/^([a-z0-9][a-z0-9-]*\.)+[a-z]{2,63}$/.test(u.hostname)||u.href.length>500)throw new PostInputError('Use a public HTTPS source without credentials, queries or fragments.');return u.href;}
+ if(!Array.isArray(value.aliases)||value.aliases.length>10)throw new PostInputError('Use at most ten aliases.');const aliases=value.aliases.map(a=>text(a,120)!);if(new Set(aliases.map(a=>a.toLowerCase())).size!==aliases.length)throw new PostInputError('Aliases must be distinct.');
+ if(!['official_site','public_registry'].includes(String(value.sourceType))||!COMPANY_STATUSES.includes(value.status as typeof COMPANY_STATUSES[number])||!(value.mergedIntoId===null||typeof value.mergedIntoId==='string'&&UUID_PATTERN.test(value.mergedIntoId)))throw new PostInputError('Invalid provenance or status.');
+ if(typeof value.reviewedAt!=='string'||!Number.isFinite(Date.parse(value.reviewedAt))||new Date(value.reviewedAt).toISOString()!==value.reviewedAt)throw new PostInputError('Use an ISO UTC source review timestamp.');
+ return {id:value.id as string|null,version:Number(value.version),fields:{name:text(value.name,120),slug:companySlug(value.slug),website:url(value.website,true),industry:text(value.industry,80,true),description:text(value.description,1200,true),aliases,sourceType:String(value.sourceType),sourceUrl:url(value.sourceUrl),reviewedAt:value.reviewedAt,status:String(value.status),mergedIntoId:value.mergedIntoId as string|null}};
+}

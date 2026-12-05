@@ -1,0 +1,26 @@
+.workspace { min-width:0; }
+.toolbar { display:flex; flex-wrap:wrap; align-items:end; gap:12px 20px; margin:20px 0; }
+.toolbar label { display:grid; gap:8px; }
+.form { max-width:680px; margin:24px 0; }
+.form label { display:block; margin:16px 0 8px; font-size:var(--type-nav); font-weight:var(--weight-medium); }
+.form input:not([type=checkbox]),.form textarea,.form select,.toolbar select { width:100%; min-width:0; min-height:44px; padding:10px 12px; border:1px solid var(--control); border-radius:var(--radius-control); font:inherit; font-size:1rem; background:var(--canvas); color:var(--text); margin-top:8px; }
+.form textarea { min-height:112px; resize:vertical; }
+.form select,.toolbar select { appearance:none; padding-right:36px; }
+.select { display:block; position:relative; }
+.select::after { content:""; position:absolute; right:16px; top:50%; width:7px; height:7px; border-right:1px solid var(--text); border-bottom:1px solid var(--text); transform:rotate(45deg); pointer-events:none; }
+.form fieldset { border:0; padding:0; margin:20px 0; min-width:0; }
+.form legend { font-size:var(--type-nav); font-weight:var(--weight-medium); }
+.form .choice { display:flex; align-items:center; gap:12px; min-height:44px; padding:8px 0; margin:0; font-weight:var(--weight-normal); overflow-wrap:anywhere; }
+.choice input { flex:none; width:20px; height:20px; margin:0; accent-color:var(--text); }
+.rows { list-style:none; padding:0; margin:20px 0; }
+.rows li { padding:16px 0; border-top:1px solid var(--line); overflow-wrap:anywhere; }
+.rows h2 { font-size:var(--type-post); margin:0 0 6px; }
+.meta { color:var(--secondary); font-size:var(--type-meta); line-height:var(--leading-reading); }
+.section { border-top:1px solid var(--line); margin-top:24px; padding-top:16px; max-width:80ch; }
+.section h2 { margin-top:0; }
+.text { white-space:pre-wrap; overflow-wrap:anywhere; max-width:70ch; line-height:var(--leading-reading); }
+.password { display:flex; align-items:stretch; gap:8px; }
+.password input { flex:1; }
+.password button { flex:none; margin-top:8px; }
+.feedback { margin:16px 0; max-width:70ch; }
+.feedback:empty { display:none; }

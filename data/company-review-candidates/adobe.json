@@ -1,0 +1,45 @@
+{
+  "action": "save",
+  "requestId": "62dc7936-7794-4be0-bd0c-9a5c20f95665",
+  "payload": {
+    "id": null,
+    "version": 0,
+    "companyId": null,
+    "companyVersion": 0,
+    "correctionId": null,
+    "proposed": {
+      "slug": "adobe",
+      "name": "Adobe",
+      "website": "https://www.adobe.com/",
+      "industry": null,
+      "description": null,
+      "aliases": [],
+      "sourceType": "official_site",
+      "sourceUrl": "https://www.adobe.com/about-adobe.html",
+      "reviewedAt": "2026-11-13T05:04:10.000Z",
+      "status": "active",
+      "mergedIntoId": null
+    },
+    "provenance": {
+      "name": {
+        "url": "https://www.adobe.com/about-adobe.html",
+        "checkedAt": "2026-11-13T05:04:10.000Z",
+        "sourceType": "official_site",
+        "locator": "Company self-identification and official domain on the official About page"
+      },
+      "website": {
+        "url": "https://www.adobe.com/about-adobe.html",
+        "checkedAt": "2026-11-13T05:04:10.000Z",
+        "sourceType": "official_site",
+        "locator": "Company self-identification and official domain on the official About page"
+      }
+    },
+    "rights": {
+      "status": "pending",
+      "basis": "Operator assessment required before any approval. Name and official website facts only; no copied descriptions or assets. Public accessibility is not copying permission. The linked legal page is a review starting point, not a concluded authorization.",
+      "referenceUrl": "https://www.adobe.com/legal/terms.html"
+    },
+    "operatorRef": "SOURCE-PREPARATION",
+    "reason": "Official sources inspected for candidate preparation only. No operator usage decision, reviewer approval or publication approval has been granted."
+  }
+}

@@ -1,0 +1,9 @@
+.workspace { min-width:0; }
+.workspace summary { cursor:pointer; min-height:44px; padding:10px 0; overflow-wrap:anywhere; }
+.workspace nav a { display:inline-flex; align-items:center; min-height:44px; padding-inline:8px; border-radius:var(--radius-control); overflow-wrap:anywhere; }
+.workspace textarea { min-height:96px; }
+.workspace { border-top:1px solid var(--line); padding-top:12px; }
+.workspace summary { border-bottom:1px solid var(--line); }
+.workspace nav { display:flex; flex-wrap:wrap; gap:6px 16px; }
+.workspace nav a:hover { background:var(--hover); }
+.workspace nav a[aria-current] { background:var(--selected); color:var(--text); font-weight:var(--weight-medium); }

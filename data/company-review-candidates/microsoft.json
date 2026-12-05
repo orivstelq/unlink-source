@@ -1,0 +1,45 @@
+{
+  "action": "save",
+  "requestId": "1ff379d5-f025-43f2-8712-11c1675be517",
+  "payload": {
+    "id": null,
+    "version": 0,
+    "companyId": null,
+    "companyVersion": 0,
+    "correctionId": null,
+    "proposed": {
+      "slug": "microsoft",
+      "name": "Microsoft",
+      "website": "https://www.microsoft.com/",
+      "industry": null,
+      "description": null,
+      "aliases": [],
+      "sourceType": "official_site",
+      "sourceUrl": "https://www.microsoft.com/en-us/about",
+      "reviewedAt": "2026-11-13T05:04:10.000Z",
+      "status": "active",
+      "mergedIntoId": null
+    },
+    "provenance": {
+      "name": {
+        "url": "https://www.microsoft.com/en-us/about",
+        "checkedAt": "2026-11-13T05:04:10.000Z",
+        "sourceType": "official_site",
+        "locator": "Company self-identification and official domain on the official About page"
+      },
+      "website": {
+        "url": "https://www.microsoft.com/en-us/about",
+        "checkedAt": "2026-11-13T05:04:10.000Z",
+        "sourceType": "official_site",
+        "locator": "Company self-identification and official domain on the official About page"
+      }
+    },
+    "rights": {
+      "status": "pending",
+      "basis": "Operator assessment required before any approval. Name and official website facts only; no copied descriptions or assets. Public accessibility is not copying permission. The linked legal page is a review starting point, not a concluded authorization.",
+      "referenceUrl": "https://www.microsoft.com/en-us/legal/intellectualproperty/copyright"
+    },
+    "operatorRef": "SOURCE-PREPARATION",
+    "reason": "Official sources inspected for candidate preparation only. No operator usage decision, reviewer approval or publication approval has been granted."
+  }
+}

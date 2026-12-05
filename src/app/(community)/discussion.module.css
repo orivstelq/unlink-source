@@ -1,0 +1,15 @@
+.panel { margin-block:24px; padding-block:18px; border-block:1px solid var(--line); }
+.panel h2,.panel h3 { margin:0 0 10px; letter-spacing:-.025em; }
+.meta { color:var(--secondary); font-size:var(--type-nav); }
+.note { max-width:65ch; white-space:pre-wrap; overflow-wrap:anywhere; }
+.row { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
+.form { display:grid; gap:10px; margin-block:12px; max-width:38rem; }
+.form label { display:grid; gap:4px; }
+.form :is(select,textarea) { min-height:44px; padding:8px; width:100%; color:var(--text); background:var(--surface); border:1px solid var(--control); border-radius:var(--radius-control); font:inherit; }
+.form textarea { min-height:100px; resize:vertical; }
+.form button { justify-self:start; }
+.feedback:empty { display:none; }
+.list { list-style:none; margin:0; padding:0; max-width:62rem; }
+.list li { border-bottom:1px solid var(--line); padding:12px 0; }
+.list h3 { margin:0 0 4px; font-size:var(--type-body); }
+.list p { margin:4px 0; }

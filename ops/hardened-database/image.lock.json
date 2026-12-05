@@ -1,0 +1,9 @@
+{
+  "image": "docker.io/library/postgres@sha256:40865bc877a289da75963d97d72b59633f639fc5af7a4e856bfa3714cae5b536",
+  "platform": "linux/arm64",
+  "version": "17.12",
+  "reviewedTag": "17.12-bookworm",
+  "officialSource": "https://github.com/docker-library/postgres/tree/76a70e36d51517f2ab061a9bb60b1980a6902e29/17/bookworm",
+  "officialManifest": "https://github.com/docker-library/official-images/blob/master/library/postgres",
+  "reviewedAt": "2026-11-16"
+}

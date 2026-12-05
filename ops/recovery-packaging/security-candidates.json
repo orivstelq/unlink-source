@@ -1,0 +1,105 @@
+{
+  "scope": "local remediation candidates only; no deployment/provenance approval",
+  "platforms": {
+    "linux/arm64": {
+      "platform": "linux/arm64",
+      "buildId": "3e1000000005",
+      "postgres": "docker.io/library/postgres@sha256:e6bb6bb75193a073127c65d9b002789653507ef3db1dff4242c5a9a17cf3ed40",
+      "node": "docker.io/library/node@sha256:5f8fabfed57b75127de2f584593d67a9e8c90e6b0f65652871f9ef0f759c0299",
+      "debian": "docker.io/library/debian@sha256:65d15c0ac2dd6639a130a05ffaf36b9d60697ef8d07125d79aecaaa9871bc97b",
+      "libpqVersion": 180007,
+      "libpqPackage": "18.7-1.pgdg13+2",
+      "opensslVersion": "3.5.9",
+      "opensslNumeric": "0x30500090",
+      "postgresVersion": "17.12",
+      "databaseArtifact": "sha256:5ae75a39e1730d3c62e3f7238b2aba7cfa11d9b14018af3af85ae2e66f74dd27",
+      "workerArtifact": "sha256:db0895693e7f40c945ca82e87308888d9aa6ca4de98a58542bda31c7bd2dc199",
+      "publisherSignatureVerification": "BLOCKED",
+      "imageCveScan": "FAIL: database 1 Critical/110 High; worker 0 Critical/78 High raw matches; vendor triage retained, no release approval"
+    },
+    "linux/amd64": {
+      "platform": "linux/amd64",
+      "buildId": "3e1000000006",
+      "postgres": "docker.io/library/postgres@sha256:e711be2c7ff64c9eb8883fc87571621be6caa2f943d825a49e5d20ac5b0221d7",
+      "node": "docker.io/library/node@sha256:0e2646ab57e77b7a384a0cb59b6815b182c77e1f9c3ba36bd8435bd9c4e6680e",
+      "debian": "docker.io/library/debian@sha256:ab3b3c8c5159eebfca4376430132d53c4d425f869c765ecbe47177a030da575d",
+      "libpqVersion": 180007,
+      "libpqPackage": "18.7-1.pgdg13+2",
+      "opensslVersion": "3.5.9",
+      "opensslNumeric": "0x30500090",
+      "postgresVersion": "17.12",
+      "databaseArtifact": "sha256:95bc50dbbd057b9d51fc3c1b71767e5b3ed2586a7d53485384192c5dca4c4fc0",
+      "workerArtifact": "sha256:c831b854d71fc611c9d0055ba7166f95ae8f83ed832234bef067f40ec53cc964",
+      "publisherSignatureVerification": "BLOCKED",
+      "imageCveScan": "FAIL: database 1 Critical/110 High; worker 0 Critical/78 High raw matches; vendor triage retained, no release approval"
+    }
+  },
+  "previousCandidates": {
+    "linux/arm64": {
+      "platform": "linux/arm64",
+      "buildId": "3e1000000001",
+      "postgres": "docker.io/library/postgres@sha256:e6bb6bb75193a073127c65d9b002789653507ef3db1dff4242c5a9a17cf3ed40",
+      "node": "docker.io/library/node@sha256:5f8fabfed57b75127de2f584593d67a9e8c90e6b0f65652871f9ef0f759c0299",
+      "debian": "docker.io/library/debian@sha256:65d15c0ac2dd6639a130a05ffaf36b9d60697ef8d07125d79aecaaa9871bc97b",
+      "libpqVersion": 180007,
+      "libpqPackage": "18.7-1.pgdg13+2",
+      "opensslVersion": "3.5.9",
+      "opensslNumeric": "0x30500090",
+      "postgresVersion": "17.12",
+      "databaseArtifact": "sha256:efffca54d4dd9f29baf006fa9612ee73f1beed612246371232468be9c75bd5be",
+      "workerArtifact": "sha256:357439ff6bb9f4abe9fdb1d6d64f0f6c4869694ab89d7566f2872c745b432a3f",
+      "publisherSignatureVerification": "BLOCKED",
+      "imageCveScan": "FAIL: database 1 Critical/110 High; worker 0 Critical/86 High; incomplete copied-library package attribution, superseded"
+    },
+    "linux/amd64": {
+      "platform": "linux/amd64",
+      "buildId": "3e1000000002",
+      "postgres": "docker.io/library/postgres@sha256:e711be2c7ff64c9eb8883fc87571621be6caa2f943d825a49e5d20ac5b0221d7",
+      "node": "docker.io/library/node@sha256:0e2646ab57e77b7a384a0cb59b6815b182c77e1f9c3ba36bd8435bd9c4e6680e",
+      "debian": "docker.io/library/debian@sha256:ab3b3c8c5159eebfca4376430132d53c4d425f869c765ecbe47177a030da575d",
+      "libpqVersion": 180007,
+      "libpqPackage": "18.7-1.pgdg13+2",
+      "opensslVersion": "3.5.9",
+      "opensslNumeric": "0x30500090",
+      "postgresVersion": "17.12",
+      "databaseArtifact": "sha256:73be3e84120b842837f562301071ff7273de3cc70fc969f5d34f66140f836426",
+      "workerArtifact": "sha256:776d3898f19fa5a61eb68bfc777639e13e577ee662a25f45acee51c4c490186b",
+      "publisherSignatureVerification": "BLOCKED",
+      "imageCveScan": "FAIL: database 1 Critical/110 High; worker 0 Critical/86 High; incomplete copied-library package attribution, superseded"
+    }
+  },
+  "failedCandidates": {
+    "linux/arm64": {
+      "platform": "linux/arm64",
+      "buildId": "3e1000000003",
+      "postgres": "docker.io/library/postgres@sha256:e6bb6bb75193a073127c65d9b002789653507ef3db1dff4242c5a9a17cf3ed40",
+      "node": "docker.io/library/node@sha256:5f8fabfed57b75127de2f584593d67a9e8c90e6b0f65652871f9ef0f759c0299",
+      "debian": "docker.io/library/debian@sha256:65d15c0ac2dd6639a130a05ffaf36b9d60697ef8d07125d79aecaaa9871bc97b",
+      "libpqVersion": 180007,
+      "libpqPackage": "18.7-1.pgdg13+2",
+      "opensslVersion": "3.5.9",
+      "opensslNumeric": "0x30500090",
+      "postgresVersion": "17.12",
+      "databaseArtifact": "sha256:9e73cbe26b5e745b71347106a5b3619b2c93b5c93302c7ab6ff2536a48d330b8",
+      "workerArtifact": "sha256:d250de1dd729851d287ce544f5e0b126ab51746f2bbab61914281a55de5a0ff6",
+      "publisherSignatureVerification": "BLOCKED",
+      "imageCveScan": "FAIL: missing libreadline runtime dependency; preserved diagnostic candidates, not approved"
+    },
+    "linux/amd64": {
+      "platform": "linux/amd64",
+      "buildId": "3e1000000004",
+      "postgres": "docker.io/library/postgres@sha256:e711be2c7ff64c9eb8883fc87571621be6caa2f943d825a49e5d20ac5b0221d7",
+      "node": "docker.io/library/node@sha256:0e2646ab57e77b7a384a0cb59b6815b182c77e1f9c3ba36bd8435bd9c4e6680e",
+      "debian": "docker.io/library/debian@sha256:ab3b3c8c5159eebfca4376430132d53c4d425f869c765ecbe47177a030da575d",
+      "libpqVersion": 180007,
+      "libpqPackage": "18.7-1.pgdg13+2",
+      "opensslVersion": "3.5.9",
+      "opensslNumeric": "0x30500090",
+      "postgresVersion": "17.12",
+      "databaseArtifact": "sha256:16769d2a5cfdceff3ac449c5b31381c06f79be1fb1316f0ac4449878dadaee3c",
+      "workerArtifact": "sha256:0688865fe87e6ccd3aaea1384c33fd862f16056a2eefebce7da4544436171f86",
+      "publisherSignatureVerification": "BLOCKED",
+      "imageCveScan": "FAIL: missing libreadline runtime dependency; preserved diagnostic candidates, not approved"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+.options { padding:0; border:0; margin:16px 0; min-width:0; }
+.options legend { font-weight:var(--weight-medium); margin-bottom:12px; }
+.options .choice { display:flex; align-items:center; gap:12px; min-height:44px; margin:0; padding:8px 0; border-bottom:1px solid var(--line); }
+.options .choice input { flex:none; width:20px; height:20px; margin:0; accent-color:var(--text); }
+.options .choice span { color:var(--text); font:inherit; margin:0; min-width:0; overflow-wrap:anywhere; }
+.options .unavailable { color:var(--secondary); }
+.controls { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; }
+.search { max-width:560px; margin:20px 0; }
+.search label { margin-bottom:8px; }

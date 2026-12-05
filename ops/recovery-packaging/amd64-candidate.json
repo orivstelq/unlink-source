@@ -1,0 +1,17 @@
+{
+  "scope": "local AMD64 emulation qualification candidate only; image security NOT approved; no cloud authorization",
+  "platform": "linux/amd64",
+  "postgres": "docker.io/library/postgres@sha256:8d174ddfb292f26b6ec8d97f55d944ccab547fa8bfe9e4fd3c24afdc819ee423",
+  "node": "docker.io/library/node@sha256:0e2646ab57e77b7a384a0cb59b6815b182c77e1f9c3ba36bd8435bd9c4e6680e",
+  "postgresSource": "https://github.com/docker-library/postgres/tree/ac9627dcf544a8454f212a12ddeebfcdc0803d3e/17/bookworm",
+  "nodeSource": "https://github.com/nodejs/docker-node/tree/1274f3ee37d4d0e59d308ea25b83d9e21e4db862/24/bookworm-slim",
+  "publisherSignatureVerification": "BLOCKED",
+  "imageCveScan": "FAIL: retained critical/high findings require reviewed triage/remediation",
+  "libpqVersion": 180007,
+  "libpqPackage": "18.7-1.pgdg12+2",
+  "postgresIndex": "sha256:837bed18782820fe967067cb5328b02b0d9992c1be9a37ee0c9c492cfc03af3b",
+  "nodeIndex": "sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
+  "buildId": "3e0000000001",
+  "databaseArtifact": "sha256:ace685eaaf39c3ea041e771a1ba7cbeb2d9e9bf6a56366a7543da4ca204b2c40",
+  "workerArtifact": "sha256:ba0b18d50dc6f7c43c896556affdf06024ba717cae6a54b01d43ab0acc916ba9"
+}

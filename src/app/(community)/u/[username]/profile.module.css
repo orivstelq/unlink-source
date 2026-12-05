@@ -1,0 +1,10 @@
+.identity { border-bottom:1px solid var(--line); padding-bottom:20px; margin-bottom:24px; min-width:0; }
+.identity h1 { font-size:var(--type-page); line-height:1.3; margin:0 0 8px; overflow-wrap:anywhere; }
+.identity .displayName { font-size:var(--type-post); font-weight:var(--weight-medium); margin:8px 0; }
+.identity .body { white-space:pre-wrap; overflow-wrap:anywhere; font-size:var(--type-reading); line-height:var(--leading-reading); max-width:65ch; }
+.identity p { font-size:var(--type-nav); line-height:var(--leading-body); color:var(--secondary); }
+.identity .note { font-size:var(--type-meta); max-width:65ch; }
+
+.identity { border-block-end:1px solid var(--line); padding-block:18px; }
+.identity h1 { font-weight:var(--weight-strong); letter-spacing:-.035em; }
+@media(max-width:540px) { .identity { padding:14px 16px; } }

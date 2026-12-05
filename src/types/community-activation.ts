@@ -1,0 +1,11 @@
+export const ACTIVATION_CONTEXT_HEADER="X-Unlinked-Activation-Context";
+export const ACTIVATION_CONTEXT_PURPOSE="unlinked-community-activation-v1";
+export const ROOM_STATES=["draft","pending","approved","active","paused","retired"] as const;
+export type RoomState=typeof ROOM_STATES[number];
+export const ROOM_ACTIONS=["create","edit","submit","approve","reject","accept_coverage","activate","pause","withdraw","retire"] as const;
+export type RoomAction=typeof ROOM_ACTIONS[number];
+export const ROOM_REASONS=["review_complete","scope_change","duplicate","coverage_unavailable","policy","withdrawn"] as const;
+export type RoomProposalData={name:string;slug:string;purpose:string;rules:string;coverage:string;fieldIds:string[]};
+export type RoomProposalSummary={id:string;name:string;slug:string;state:RoomState;version:number;createdAt:string};
+export type RoomProposalRecord={id:string;data:RoomProposalData;state:RoomState;version:number;createdAt:string;updatedAt:string;roomId:string|null;proposedByMe:boolean;approvalValid:boolean;coverageAccepted:boolean;canAcceptCoverage:boolean;gates:Record<string,boolean>;history:{id:string;action:string;fromState:RoomState|null;toState:RoomState;version:number;reason:string;createdAt:string;operator:string|null}[]};
+export type RoomProposalPage={items:RoomProposalSummary[];nextCursor:string|null};

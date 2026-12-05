@@ -1,0 +1,6 @@
+.loading { max-width:44rem; color:var(--secondary); }
+.loading p { margin:0 0 14px; font-size:var(--type-body); }
+.lines { display:grid; gap:8px; padding-block:16px; border-block:1px solid var(--line); }
+.lines span { height:8px; background:var(--inset); }
+.lines span:nth-child(2) { width:86%; }
+.lines span:nth-child(3) { width:56%; }

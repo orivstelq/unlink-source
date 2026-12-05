@@ -1,0 +1,1111 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["community", "identity", "verification", "insider"]
+}
+
+model Account {
+  revealVisits WeeklyRevealVisit[]
+  discussionFollows DiscussionFollow[]
+  pulseVotes PulseVote[]
+ careerShelves CareerShelf[]
+ shelfRequests ShelfRequest[]
+ structuredEditRequests StructuredEditRequest[]
+  communityOperator CommunityOperator?
+  roomActivationReceipts RoomActivationReceipt[]
+  fieldPreferences FieldPreference?
+  fieldFollows FieldFollow[]
+  mediaUploads MediaUpload[]
+  mediaLimit MediaLimit?
+  insider_actions insider_actions[]
+  insider_limits insider_limits[]
+  insider_participants insider_participants[]
+  insider_receipts insider_receipts[]
+  insider_reports insider_reports[]
+ interviewEditRequests InterviewEditRequest[]
+  id           String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  // Retained for pre-authentication records; new Better Auth users leave these null.
+  authProvider String?               @map("auth_provider") @db.VarChar(64)
+  authSubject  String?               @map("auth_subject") @db.VarChar(255)
+  email        String?               @unique @db.VarChar(254)
+  emailVerified Boolean              @default(false) @map("email_verified")
+  name         String                @default("Unlinked member") @db.VarChar(80)
+  image        String?
+  createdAt    DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime              @default(now()) @map("updated_at") @db.Timestamptz(3)
+  profile      AccountProfile?
+  verification VerificationMetadata?
+  credentials  AuthCredential[]
+  sessions     AuthSession[]
+  postSubmissions PostSubmission[]
+  likes ItemLike[]
+  savedPosts SavedPost[]
+  interactionLimit InteractionLimit?
+  postingLimit PostingLimit?
+  reports PostReport[]
+  reportingLimit ReportingLimit?
+  moderatorMembership ModeratorMembership?
+  deletionAttempt DeletionAttempt?
+  companyCurator CompanyCurator?
+
+  @@unique([authProvider, authSubject])
+  @@map("accounts")
+  @@schema("identity")
+}
+
+model AuthCredential {
+  id                    String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                String    @map("user_id") @db.Uuid
+  providerId            String    @map("provider_id") @db.VarChar(64)
+  accountId             String    @map("provider_account_id") @db.VarChar(255)
+  credentialVersion     Int @default(0) @map("credential_version")
+  password              String?
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamptz(3)
+  scope                 String?
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime  @default(now()) @map("updated_at") @db.Timestamptz(3)
+  user                  Account   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("auth_credentials")
+  @@schema("identity")
+}
+
+model AuthSession {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  token     String   @unique @db.VarChar(255)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  ipAddress String?  @map("ip_address") @db.VarChar(64)
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+  user      Account  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("auth_sessions")
+  @@schema("identity")
+}
+
+// Better Auth reset/verification tokens; unrelated to professional verification.
+model AuthVerificationToken {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  identifier String   @unique @db.VarChar(255)
+  value      String
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("auth_verification_tokens")
+  @@schema("identity")
+}
+
+model AuthRateLimit {
+  id          String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key         String @unique @db.VarChar(255)
+  count       Int
+  lastRequest BigInt @map("last_request")
+
+  @@index([lastRequest])
+  @@map("auth_rate_limits")
+  @@schema("identity")
+}
+
+model AccountProfile {
+  accountId String   @id @map("account_id") @db.Uuid
+  profileId String   @unique @map("profile_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Restrict)
+
+  @@map("account_profiles")
+  @@schema("identity")
+}
+
+model Profile {
+  displayName String? @map("display_name") @db.VarChar(80)
+  bio String? @db.VarChar(500)
+  version Int @default(0)
+  @@index([createdAt(sort: Desc), id(sort: Desc)], map: "profiles_created_id_idx")
+  id                 String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  username           String          @db.VarChar(30)
+  usernameNormalized String          @unique @map("username_normalized") @db.VarChar(30)
+  createdAt          DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime        @default(now()) @map("updated_at") @db.Timestamptz(3)
+  ownership          AccountProfile?
+  posts              Post[]
+
+  @@map("profiles")
+  @@schema("community")
+}
+
+model Room {
+  rules String? @db.VarChar(2000)
+  activation RoomProposal?
+  isShared    Boolean @default(false) @map("is_shared")
+  fields      RoomField[]
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug        String   @unique @db.VarChar(40)
+  name        String   @db.VarChar(80)
+  description String   @db.VarChar(255)
+  isOpen      Boolean  @default(true) @map("is_open")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+  posts       Post[]
+
+  @@map("rooms")
+  @@schema("community")
+}
+
+model Field {
+ structuredPosts StructuredPost[]
+ follows FieldFollow[]
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ slug String @unique @db.VarChar(64)
+ name String @db.VarChar(80)
+ description String @db.VarChar(320)
+ displayOrder Int @default(0) @map("display_order")
+ status String @default("draft") @db.VarChar(16)
+ version Int @default(0)
+ createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+ updatedAt DateTime @default(dbgenerated("clock_timestamp()")) @map("updated_at") @db.Timestamptz(3)
+ rooms RoomField[]
+ @@index([status,displayOrder,id],map:"fields_display_idx")
+ @@map("fields")
+ @@schema("community")
+}
+
+model RoomField {
+ roomId String @map("room_id") @db.Uuid
+ fieldId String @map("field_id") @db.Uuid
+ createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+ room Room @relation(fields:[roomId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ field Field @relation(fields:[fieldId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ @@id([roomId,fieldId])
+ @@index([fieldId,roomId],map:"room_fields_field_room_idx")
+ @@map("room_fields")
+ @@schema("community")
+}
+
+model FieldPreference {
+ accountId String @id @map("account_id") @db.Uuid
+ version Int @default(0)
+ updatedAt DateTime @default(dbgenerated("clock_timestamp()")) @map("updated_at") @db.Timestamptz(3)
+ account Account @relation(fields:[accountId],references:[id],onDelete:Cascade,onUpdate:NoAction)
+ @@map("field_preferences")
+ @@schema("identity")
+}
+
+model FieldFollow {
+ accountId String @map("account_id") @db.Uuid
+ fieldId String @map("field_id") @db.Uuid
+ createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+ account Account @relation(fields:[accountId],references:[id],onDelete:Cascade,onUpdate:NoAction)
+ field Field @relation(fields:[fieldId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ @@id([accountId,fieldId])
+ @@index([fieldId,accountId],map:"field_follows_field_idx")
+ @@map("field_follows")
+ @@schema("identity")
+}
+
+model Company {
+  reviewState String @default("draft") @map("review_state") @db.VarChar(24)
+  reviewExpiresAt DateTime? @map("review_expires_at") @db.Timestamptz(3)
+  publishedAt DateTime? @map("published_at") @db.Timestamptz(3)
+  @@index([reviewExpiresAt,id],map:"companies_review_due_idx")
+  sourceReviews CompanySourceReview[]
+  corrections CompanyCorrection[]
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug String @unique @db.VarChar(80)
+  name String @db.VarChar(120)
+  website String? @db.VarChar(500)
+  industry String? @db.VarChar(80)
+  description String? @db.VarChar(1200)
+  aliases String[] @default([])
+  sourceType String @map("source_type") @db.VarChar(24)
+  sourceUrl String @map("source_url") @db.VarChar(500)
+  reviewedAt DateTime @map("reviewed_at") @db.Timestamptz(3)
+  status String @default("active") @db.VarChar(16)
+  mergedIntoId String? @map("merged_into_id") @db.Uuid
+  mergedInto Company? @relation("CompanyMerge", fields:[mergedIntoId], references:[id], onDelete:Restrict)
+  predecessors Company[] @relation("CompanyMerge")
+  version Int @default(0)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+  posts Post[]
+  @@index([createdAt(sort: Desc),id(sort: Desc)], map:"companies_created_id_idx")
+  @@index([mergedIntoId], map:"companies_merged_into_id_idx")
+  @@map("companies")
+  @@schema("community")
+}
+
+model Post {
+  revealItems WeeklyRevealItem[]
+  openLoop OpenLoop?
+  discussionFollows DiscussionFollow[]
+  story Story?
+ structured StructuredPost?
+ structuredEvidence StructuredReportEvidence[]
+ structuredEditRequests StructuredEditRequest[]
+  images MediaUpload[]
+  hasImages Boolean @default(false) @map("has_images")
+ interviewEvidence InterviewReportEvidence[]
+ interviewEditRequests InterviewEditRequest[]
+  interview InterviewExperience?
+  companyId String? @map("company_id") @db.Uuid
+  company Company? @relation(fields:[companyId],references:[id],onDelete:Restrict)
+  @@index([companyId,createdAt(sort: Desc),id(sort: Desc)],map:"posts_company_created_id_idx")
+  isReply Boolean @default(false) @map("is_reply")
+  rootPostId String? @map("root_post_id") @db.Uuid
+  parentId String? @map("parent_id") @db.Uuid
+  depth Int @default(0)
+  threadRemovedAt DateTime? @map("thread_removed_at") @db.Timestamptz(3)
+  root Post? @relation("Thread", fields: [rootPostId], references: [id], onDelete: SetNull)
+  replies Post[] @relation("Thread")
+  parent Post? @relation("ReplyParent", fields: [parentId], references: [id], onDelete: SetNull)
+  children Post[] @relation("ReplyParent")
+  likes ItemLike[]
+  savedPosts SavedPost[]
+  @@index([parentId])
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  profileId String   @map("profile_id") @db.Uuid
+  roomId    String   @map("room_id") @db.Uuid
+  title     String   @db.VarChar(150)
+  body      String   @db.VarChar(5000)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Restrict)
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Restrict)
+
+  submissions PostSubmission[]
+  hiddenAt DateTime? @map("hidden_at") @db.Timestamptz(3)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  purgedAt DateTime? @map("purged_at") @db.Timestamptz(3)
+  moderationVersion Int @default(0) @map("moderation_version")
+  reports PostReport[]
+  moderationEvents ModerationEvent[]
+
+  @@index([hiddenAt(sort: Desc), id(sort: Desc)])
+  @@index([purgedAt, id])
+
+  @@index([createdAt(sort: Desc), id(sort: Desc)])
+  @@index([roomId, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([profileId, createdAt(sort: Desc), id(sort: Desc)])
+  @@map("posts")
+  @@schema("community")
+}
+
+model OpenLoop {
+  postId String @id @map("post_id") @db.Uuid
+  state String @db.VarChar(8)
+  note String? @db.VarChar(1000)
+  version Int
+  updatedAt DateTime @map("updated_at") @db.Timestamptz(3)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([state, updatedAt(sort: Desc), postId(sort: Desc)], map: "open_loops_state_updated_idx")
+  @@index([updatedAt(sort: Desc), postId(sort: Desc)], map: "open_loops_updated_idx")
+  @@map("open_loops")
+  @@schema("community")
+}
+
+model DiscussionFollow {
+  accountId String @map("account_id") @db.Uuid
+  postId String @map("post_id") @db.Uuid
+  startVersion Int @map("start_version")
+  seenVersion Int @map("seen_version")
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([accountId, postId])
+  @@index([postId], map: "discussion_follows_post_idx")
+  @@map("discussion_follows")
+  @@schema("identity")
+}
+
+model Story {
+  postId String @id @map("post_id") @db.Uuid
+  category String @db.VarChar(24)
+  createdAt DateTime @map("created_at") @db.Timestamptz(3)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([createdAt(sort: Desc), postId(sort: Desc)], map: "stories_created_idx")
+  @@index([category, createdAt(sort: Desc), postId(sort: Desc)], map: "stories_category_created_idx")
+  @@map("stories")
+  @@schema("community")
+}
+
+model PulsePoll {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  day DateTime @unique @db.Date
+  question String @db.VarChar(160)
+  options String[]
+  version Int @default(0)
+  withdrawn Boolean @default(false)
+  votes PulseVote[]
+  revealItems WeeklyRevealItem[]
+
+  @@map("pulse_polls")
+  @@schema("community")
+}
+
+model PulseVote {
+  pollId String @map("poll_id") @db.Uuid
+  accountId String @map("account_id") @db.Uuid
+  choice Int
+  poll PulsePoll @relation(fields: [pollId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([pollId, accountId])
+  @@index([accountId], map: "pulse_votes_account_idx")
+  @@map("pulse_votes")
+  @@schema("identity")
+}
+
+model WeeklyReveal {
+  week DateTime @id @db.Date
+  releaseDay DateTime @map("release_day") @db.Date
+  status String @default("draft") @db.VarChar(9)
+  version Int @default(0)
+  sourceCount Int @map("source_count")
+  items WeeklyRevealItem[]
+  visits WeeklyRevealVisit[]
+
+  @@map("weekly_reveals")
+  @@schema("community")
+}
+
+model WeeklyRevealItem {
+  week DateTime @db.Date
+  position Int
+  kind String @db.VarChar(7)
+  postId String? @map("post_id") @db.Uuid
+  pollId String? @map("poll_id") @db.Uuid
+  sourceVersion Int @map("source_version")
+  sourceSize Int? @map("source_size")
+  outcomeVersion Int? @map("outcome_version")
+  reveal WeeklyReveal @relation(fields: [week], references: [week], onDelete: Cascade, onUpdate: NoAction)
+  post Post? @relation(fields: [postId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  poll PulsePoll? @relation(fields: [pollId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([week, position])
+  @@index([postId], map: "weekly_reveal_items_post_idx")
+  @@index([pollId], map: "weekly_reveal_items_poll_idx")
+  @@map("weekly_reveal_items")
+  @@schema("community")
+}
+
+model WeeklyRevealVisit {
+  accountId String @map("account_id") @db.Uuid
+  week DateTime @db.Date
+  firstDay DateTime @map("first_day") @db.Date
+  lastDay DateTime @map("last_day") @db.Date
+  reveal WeeklyReveal @relation(fields: [week], references: [week], onDelete: Cascade, onUpdate: NoAction)
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([accountId, week])
+  @@index([week], map: "weekly_reveal_visits_week_idx")
+  @@map("weekly_reveal_visits")
+  @@schema("identity")
+}
+
+model VerificationMetadata {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId  String    @unique @map("account_id") @db.Uuid
+  status     String    @default("pending") @db.VarChar(16)
+  verifiedAt DateTime? @map("verified_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @default(now()) @map("updated_at") @db.Timestamptz(3)
+  account    Account   @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@map("metadata")
+  @@schema("verification")
+}
+
+// Private, bounded retry receipts. Never returned in public DTOs.
+model PostSubmission {
+ structuredHash String? @map("structured_hash") @db.Char(64)
+  interviewHash String? @map("interview_hash") @db.Char(64)
+  accountId String @map("account_id") @db.Uuid
+  requestId String @map("request_id") @db.Uuid
+  postId String? @map("post_id") @db.Uuid
+  payloadHash String @map("payload_hash") @db.Char(64)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  post Post? @relation(fields: [postId], references: [id], onDelete: SetNull)
+
+  @@id([accountId, requestId])
+  @@index([expiresAt])
+  @@index([postId])
+  @@map("post_submissions")
+  @@schema("identity")
+}
+
+model PostingLimit {
+  accountId String @id @map("account_id") @db.Uuid
+  windowStartedAt DateTime @map("window_started_at") @db.Timestamptz(3)
+  count Int
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@map("posting_limits")
+  @@schema("identity")
+}
+
+model PostReport {
+ structuredRevision Int? @map("structured_revision")
+ interviewRevision Int? @map("interview_revision")
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId String? @map("account_id") @db.Uuid
+  postId String? @map("post_id") @db.Uuid
+  reason String @db.VarChar(32)
+  explanation String? @db.VarChar(1000)
+  status String @default("pending") @db.VarChar(16)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  closedAt DateTime? @map("closed_at") @db.Timestamptz(3)
+  account Account? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  post Post? @relation(fields: [postId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([postId, createdAt(sort: Desc)])
+  @@index([accountId])
+  @@index([closedAt])
+  // Active uniqueness is a SQL partial unique index in migration 006.
+  @@map("post_reports")
+  @@schema("identity")
+}
+model ReportingLimit {
+  accountId String @id @map("account_id") @db.Uuid
+  windowStartedAt DateTime @map("window_started_at") @db.Timestamptz(3)
+  count Int
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@map("reporting_limits")
+  @@schema("identity")
+}
+model ModeratorMembership {
+  accountId String @id @map("account_id") @db.Uuid
+  enabled Boolean
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+  account Account @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@map("moderator_memberships")
+  @@schema("identity")
+}
+model ModerationEvent {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  postId String? @map("post_id") @db.Uuid
+  actorProfileId String? @map("actor_profile_id") @db.Uuid
+  reportId String? @map("report_id") @db.Uuid
+  action String @db.VarChar(24)
+  version Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  post Post? @relation(fields: [postId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt(sort: Desc), id(sort: Desc)])
+  @@index([postId, createdAt(sort: Desc)])
+  @@map("moderation_events")
+  @@schema("identity")
+}
+model ModeratorAccessEvent {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  profileId String? @map("profile_id") @db.Uuid
+  enabled Boolean
+  reference String @db.VarChar(64)
+  operatorRole String @map("operator_role") @db.VarChar(63)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@map("moderator_access_events")
+  @@schema("identity")
+}
+
+model LifecycleKey {
+  name String @id @db.VarChar(32)
+  secret Bytes
+  @@map("lifecycle_keys")
+  @@schema("identity")
+}
+model DeletionLedger {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountDigest String @unique @map("account_digest") @db.Char(64)
+  requestDigest String? @unique @map("request_digest") @db.Char(64)
+  completedAt DateTime @default(now()) @map("completed_at") @db.Timestamptz(3)
+  retryUntil DateTime @map("retry_until") @db.Timestamptz(3)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  @@index([expiresAt])
+  @@index([retryUntil])
+  @@map("deletion_ledger")
+  @@schema("identity")
+}
+model RetiredUsername {
+  digest String @id @db.Char(64)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  @@index([expiresAt])
+  @@map("retired_usernames")
+  @@schema("identity")
+}
+model RetiredEmail {
+  digest String @id @db.Char(64)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  @@index([expiresAt])
+  @@map("retired_emails")
+  @@schema("identity")
+}
+model DeletionAttempt {
+  accountId String @id @map("account_id") @db.Uuid
+  windowStartedAt DateTime @map("window_started_at") @db.Timestamptz(3)
+  count Int
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  @@index([windowStartedAt, accountId])
+  @@map("deletion_attempts")
+  @@schema("identity")
+}
+
+model ItemLike {
+  accountId String @map("account_id") @db.Uuid
+  postId String @map("post_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  @@id([accountId, postId])
+  @@index([postId])
+  @@map("item_likes")
+  @@schema("identity")
+}
+model SavedPost {
+ itemToken String @default(dbgenerated("gen_random_uuid()")) @map("item_token") @db.Uuid
+ shelfId String? @map("shelf_id") @db.Uuid
+ note String @default("")
+ version Int @default(0)
+ shelf CareerShelf? @relation(fields:[accountId,shelfId],references:[accountId,id],onDelete:Restrict,onUpdate:NoAction,map:"saved_posts_shelf_owner_fk")
+ @@index([accountId,shelfId,createdAt(sort:Desc),postId(sort:Desc)],map:"saved_posts_shelf_page_idx")
+  accountId String @map("account_id") @db.Uuid
+  postId String @map("post_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  @@id([accountId, postId])
+  @@index([accountId, createdAt(sort: Desc), postId(sort: Desc)], map: "saved_posts_account_created_id_idx")
+  @@index([postId])
+  @@map("saved_posts")
+  @@schema("identity")
+}
+model InteractionLimit {
+  accountId String @id @map("account_id") @db.Uuid
+  windowStartedAt DateTime @map("window_started_at") @db.Timestamptz(3)
+  count Int
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  @@index([windowStartedAt, accountId], map: "interaction_limits_window_idx")
+  @@map("interaction_limits")
+  @@schema("identity")
+}
+
+model CompanyCurator {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ accountId String? @unique @map("account_id") @db.Uuid
+ account Account? @relation(fields:[accountId],references:[id],onDelete:SetNull,onUpdate:NoAction)
+ enabled Boolean @default(false)
+ createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+ revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+ windowStartedAt DateTime @default(dbgenerated("clock_timestamp()")) @map("window_started_at") @db.Timestamptz(3)
+ attemptCount Int @default(0) @map("attempt_count")
+ @@index([revokedAt,id],map:"company_curators_expiry_idx")
+ @@map("company_curators")
+ @@schema("identity")
+}
+model CompanyCorrection {
+ redactedAt DateTime? @map("redacted_at") @db.Timestamptz(3)
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ companyId String @map("company_id") @db.Uuid
+ company Company @relation(fields:[companyId],references:[id],onDelete:Cascade,onUpdate:NoAction)
+ category String @db.VarChar(24)
+ reason String @db.VarChar(1500)
+ sourceUrl String @map("source_url") @db.VarChar(500)
+ digest String @db.Char(64)
+ state String @default("pending") @db.VarChar(16)
+ version Int @default(0)
+ createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+ closedAt DateTime? @map("closed_at") @db.Timestamptz(3)
+ reviews CompanySourceReview[]
+ @@index([state,createdAt(sort:Desc),id(sort:Desc)],map:"company_corrections_queue_idx")
+ @@map("company_corrections")
+ @@schema("identity")
+}
+model CompanySourceReview {
+ approvedBy String? @map("approved_by") @db.Uuid
+ publishedBy String? @map("published_by") @db.Uuid
+ redactedAt DateTime? @map("redacted_at") @db.Timestamptz(3)
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ companyId String? @map("company_id") @db.Uuid
+ company Company? @relation(fields:[companyId],references:[id],onDelete:SetNull,onUpdate:NoAction)
+ companyVersion Int @map("company_version")
+ correctionId String? @map("correction_id") @db.Uuid
+ correction CompanyCorrection? @relation(fields:[correctionId],references:[id],onDelete:SetNull,onUpdate:NoAction)
+ proposed Json
+ provenance Json
+ rights Json
+ state String @default("draft") @db.VarChar(24)
+ version Int @default(0)
+ createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+ updatedAt DateTime @default(dbgenerated("clock_timestamp()")) @map("updated_at") @db.Timestamptz(3)
+ decidedAt DateTime? @map("decided_at") @db.Timestamptz(3)
+ expiresAt DateTime? @map("expires_at") @db.Timestamptz(3)
+ publishedAt DateTime? @map("published_at") @db.Timestamptz(3)
+ publishedVersion Int? @map("published_version")
+ @@index([state,createdAt(sort:Desc),id(sort:Desc)],map:"company_reviews_queue_idx")
+ @@index([companyId],map:"company_reviews_company_idx")
+ @@index([correctionId],map:"company_reviews_correction_idx")
+ @@map("company_reviews")
+ @@schema("identity")
+}
+model CompanyReviewEvent {
+ operatorId String? @map("operator_id") @db.Uuid
+ redactedAt DateTime? @map("redacted_at") @db.Timestamptz(3)
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ entityKind String @map("entity_kind") @db.VarChar(16)
+ entityId String @map("entity_id") @db.Uuid
+ companyId String? @map("company_id") @db.Uuid
+ action String @db.VarChar(32)
+ version Int
+ operatorRef String @map("operator_ref") @db.VarChar(64)
+ principal String
+ reason String @db.VarChar(1500)
+ createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+ @@index([entityKind,entityId,createdAt(sort:Desc),id(sort:Desc)],map:"company_review_events_entity_idx")
+ @@index([createdAt,id],map:"company_review_events_expiry_idx")
+ @@map("company_review_events")
+ @@schema("identity")
+}
+model CompanyReviewRequest {
+ requestId String @id @map("request_id") @db.Uuid
+ digest String @db.Char(64)
+ result Json
+ createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+ @@index([createdAt],map:"company_review_requests_expiry_idx")
+ @@map("company_review_requests")
+ @@schema("identity")
+}
+model CompanyReviewLimit {
+ principal String @id
+ windowStartedAt DateTime @map("window_started_at") @db.Timestamptz(3)
+ count Int
+ @@map("company_review_limits")
+ @@schema("identity")
+}
+
+model InterviewExperience {
+ version Int @default(0)
+ editedAt DateTime? @map("edited_at") @db.Timestamptz(3)
+ postId String @id @map("post_id") @db.Uuid
+ post Post @relation(fields:[postId],references:[id],onDelete:Cascade,onUpdate:NoAction)
+ roleTitle String @map("role_title") @db.VarChar(100)
+ unlistedCompany String? @map("unlisted_company") @db.VarChar(120)
+ experienceType String @map("experience_type") @db.VarChar(16)
+ stages String[]
+ format String @db.VarChar(16)
+ topics String[]
+ preparation String? @db.VarChar(2000)
+ experienceMonth String? @map("experience_month") @db.VarChar(7)
+ outcome String @db.VarChar(24)
+ createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+ updatedAt DateTime @default(dbgenerated("clock_timestamp()")) @map("updated_at") @db.Timestamptz(3)
+ searchDocument Unsupported("tsvector") @default(dbgenerated("''::tsvector")) @map("search_document")
+ @@index([createdAt(sort:Desc),postId(sort:Desc)],map:"interviews_created_id_idx")
+ @@index([outcome,createdAt(sort:Desc),postId(sort:Desc)],map:"interviews_outcome_created_idx")
+ @@index([stages],type:Gin,map:"interviews_stages_idx")
+ @@index([searchDocument],type:Gin,map:"interviews_search_idx")
+ @@map("interview_experiences")
+ @@schema("community")
+}
+
+model InterviewReportEvidence {
+ postId String @map("post_id") @db.Uuid
+ revision Int
+ source String @db.VarChar(24)
+ title String @db.VarChar(150)
+ narrative String @db.VarChar(5000)
+ metadata Json
+ companyId String? @map("company_id") @db.Uuid
+ createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+ expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+ post Post @relation(fields:[postId],references:[id],onDelete:Cascade,onUpdate:NoAction)
+ @@id([postId,revision])
+ @@index([expiresAt,postId,revision],map:"interview_evidence_expiry_idx")
+ @@map("interview_report_evidence")
+ @@schema("identity")
+}
+model InterviewEditRequest {
+ accountId String @map("account_id") @db.Uuid
+ requestId String @map("request_id") @db.Uuid
+ postId String @map("post_id") @db.Uuid
+ payloadHash String @map("payload_hash") @db.Char(64)
+ expectedRevision Int @map("expected_revision")
+ appliedRevision Int @map("applied_revision")
+ changed Boolean
+ createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+ expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+ account Account @relation(fields:[accountId],references:[id],onDelete:Cascade,onUpdate:NoAction)
+ post Post @relation(fields:[postId],references:[id],onDelete:Cascade,onUpdate:NoAction)
+ @@id([accountId,requestId])
+ @@index([expiresAt,accountId,requestId],map:"interview_edit_expiry_idx")
+ @@index([postId],map:"interview_edit_post_idx")
+ @@map("interview_edit_requests")
+ @@schema("identity")
+}
+
+model insider_actions {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  message_id String   @db.Uuid
+  actor_id   String?  @db.Uuid
+  action     String
+  version    Int
+  created_at DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+  accounts   Account? @relation(fields: [actor_id], references: [id], onUpdate: NoAction)
+  messages   messages @relation(fields: [message_id], references: [id], onUpdate: NoAction)
+
+  @@index([created_at], map: "insider_actions_expiry_idx")
+  @@index([message_id, created_at(sort: Desc), id(sort: Desc)], map: "insider_actions_message_idx")
+  @@schema("identity")
+}
+
+model insider_limits {
+  account_id String   @db.Uuid
+  kind       String
+  started_at DateTime @db.Timestamptz(3)
+  count      Int
+  accounts   Account  @relation(fields: [account_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([account_id, kind])
+  @@schema("identity")
+}
+
+model insider_participants {
+  id                                                                     String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversation_id                                                        String        @db.Uuid
+  account_id                                                             String        @db.Uuid
+  alias_number                                                           Int
+  accounts                                                               Account       @relation(fields: [account_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  conversations                                                          conversations @relation(fields: [conversation_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  messages_messages_conversation_id_participant_idToinsider_participants messages[]    @relation("messages_conversation_id_participant_idToinsider_participants")
+  messages_messages_participant_idToinsider_participants                 messages[]    @relation("messages_participant_idToinsider_participants")
+
+  @@unique([conversation_id, account_id])
+  @@unique([conversation_id, alias_number])
+  @@unique([conversation_id, id])
+  @@index([account_id], map: "insider_participant_account_idx")
+  @@schema("identity")
+}
+
+model insider_receipts {
+  account_id   String   @db.Uuid
+  request_id   String   @db.Uuid
+  payload_hash String
+  message_id   String   @db.Uuid
+  expires_at   DateTime @default(dbgenerated("(clock_timestamp() + '24:00:00'::interval)")) @db.Timestamptz(3)
+  accounts     Account  @relation(fields: [account_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  messages     messages @relation(fields: [message_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([account_id, request_id])
+  @@index([expires_at], map: "insider_receipt_expiry_idx")
+  @@schema("identity")
+}
+
+model insider_reports {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  account_id  String?   @db.Uuid
+  message_id  String    @db.Uuid
+  reason      String    @db.VarChar(32)
+  explanation String?   @db.VarChar(1000)
+  status      String    @default("pending") @db.VarChar(16)
+  created_at  DateTime  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+  closed_at   DateTime? @db.Timestamptz(3)
+  accounts    Account?  @relation(fields: [account_id], references: [id], onUpdate: NoAction)
+  messages    messages  @relation(fields: [message_id], references: [id], onUpdate: NoAction)
+
+  @@index([account_id], map: "insider_reports_account_idx")
+  @@index([closed_at], map: "insider_reports_expiry_idx")
+  @@index([message_id, created_at(sort: Desc), id(sort: Desc)], map: "insider_reports_message_idx")
+  @@index([status, message_id], map: "insider_reports_queue_idx")
+  @@schema("identity")
+}
+
+model conversations {
+  id                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title                String                 @db.VarChar(150)
+  category             String                 @db.VarChar(24)
+  next_alias           Int                    @default(1)
+  created_at           DateTime               @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+  closed_at            DateTime?              @db.Timestamptz(3)
+  insider_participants insider_participants[]
+  messages             messages[]
+
+  @@index([category, created_at(sort: Desc), id(sort: Desc)], map: "insider_topics_idx")
+  @@schema("insider")
+}
+
+model messages {
+  id                                                                                 String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversation_id                                                                    String                @db.Uuid
+  participant_id                                                                     String?               @db.Uuid
+  parent_id                                                                          String?               @db.Uuid
+  depth                                                                              Int
+  body                                                                               String                @db.VarChar(5000)
+  created_at                                                                         DateTime              @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+  hidden_at                                                                          DateTime?             @db.Timestamptz(3)
+  deleted_at                                                                         DateTime?             @db.Timestamptz(3)
+  purged_at                                                                          DateTime?             @db.Timestamptz(3)
+  version                                                                            Int                   @default(0)
+  insider_actions                                                                    insider_actions[]
+  insider_receipts                                                                   insider_receipts[]
+  insider_reports                                                                    insider_reports[]
+  conversations                                                                      conversations         @relation(fields: [conversation_id], references: [id], onUpdate: NoAction)
+  messages                                                                           messages?             @relation("messagesTomessages", fields: [conversation_id, parent_id], references: [conversation_id, id], onUpdate: NoAction)
+  other_messages                                                                     messages[]            @relation("messagesTomessages")
+  insider_participants_messages_conversation_id_participant_idToinsider_participants insider_participants? @relation("messages_conversation_id_participant_idToinsider_participants", fields: [conversation_id, participant_id], references: [conversation_id, id], onDelete: NoAction, onUpdate: NoAction)
+  insider_participants_messages_participant_idToinsider_participants                 insider_participants? @relation("messages_participant_idToinsider_participants", fields: [participant_id], references: [id], onUpdate: NoAction)
+
+  @@unique([conversation_id, id])
+  @@index([participant_id, id], map: "insider_message_owner_idx")
+  @@index([conversation_id, created_at, id], map: "insider_message_page_idx")
+  @@index([parent_id], map: "insider_message_parent_idx")
+  @@index([purged_at, hidden_at, id], map: "insider_message_retention_idx")
+  @@schema("insider")
+}
+
+
+model MediaUpload {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ objectKey String @unique(map:"media_uploads_object_key_key") @default(dbgenerated("gen_random_uuid()")) @map("object_key") @db.Uuid
+ accountId String? @map("account_id") @db.Uuid
+ account Account? @relation(fields:[accountId],references:[id],onDelete:SetNull,onUpdate:NoAction)
+ requestId String? @map("request_id") @db.Uuid
+ inputHash String? @map("input_hash")
+ postId String? @map("post_id") @db.Uuid
+ post Post? @relation(fields:[postId],references:[id],onDelete:SetNull,onUpdate:NoAction)
+ state String @default("processing")
+ kind String @default("image")
+ videoJob VideoJob?
+ videoObjects VideoObject[]
+ width Int?
+ height Int?
+ byteSize Int? @map("byte_size")
+ altText String @default("") @map("alt_text") @db.VarChar(300)
+ position Int?
+ createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+ expiresAt DateTime @default(dbgenerated("(clock_timestamp() + '01:00:00'::interval)")) @map("expires_at") @db.Timestamptz(3)
+ deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+ bytesDeletedAt DateTime? @map("bytes_deleted_at") @db.Timestamptz(3)
+ @@unique([accountId,requestId],map:"media_uploads_account_id_request_id_key")
+ @@index([postId],map:"media_post_id_idx")
+ @@index([accountId,state],map:"media_account_state_idx")
+ @@index([state,expiresAt,id],map:"media_cleanup_idx")
+ @@map("media_uploads")
+ @@schema("identity")
+}
+model MediaLimit {
+ accountId String @id @map("account_id") @db.Uuid
+ account Account @relation(fields:[accountId],references:[id],onDelete:Cascade,onUpdate:NoAction)
+ windowStartedAt DateTime @map("window_started_at") @db.Timestamptz(3)
+ count Int
+ @@map("media_limits")
+ @@schema("identity")
+}
+
+model VideoJob {
+ mediaId String @id @map("media_id") @db.Uuid
+ media MediaUpload @relation(fields:[mediaId],references:[id],onDelete:Cascade,onUpdate:NoAction)
+ state String @default("uploaded")
+ attempts Int @default(0)
+ leaseToken String? @map("lease_token") @db.Uuid
+ leaseUntil DateTime? @map("lease_until") @db.Timestamptz(3)
+ durationMs Int? @map("duration_ms")
+ hasAudio Boolean? @map("has_audio")
+ transcript String @default("")
+ createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+ updatedAt DateTime @default(dbgenerated("clock_timestamp()")) @map("updated_at") @db.Timestamptz(3)
+ @@index([state,createdAt,mediaId],map:"video_jobs_claim_idx")
+ @@map("video_jobs")
+ @@schema("identity")
+}
+model VideoObject {
+ objectKey String @id @default(dbgenerated("gen_random_uuid()")) @map("object_key") @db.Uuid
+ mediaId String @map("media_id") @db.Uuid
+ media MediaUpload @relation(fields:[mediaId],references:[id],onDelete:Cascade,onUpdate:NoAction)
+ variant String
+ attempt Int
+ byteSize Int? @map("byte_size")
+ sha256 String?
+ deleteRequested Boolean @default(false) @map("delete_requested")
+ deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+ createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+ @@unique([mediaId,variant,attempt],map:"video_objects_media_id_variant_attempt_key")
+ @@index([deleteRequested,createdAt,objectKey],map:"video_objects_cleanup_idx")
+ @@map("video_objects")
+ @@schema("identity")
+}
+
+model CommunityOperator {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ accountId String? @unique @map("account_id") @db.Uuid
+ enabled Boolean @default(false)
+ createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+ revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+ windowStartedAt DateTime @default(dbgenerated("clock_timestamp()")) @map("window_started_at") @db.Timestamptz(3)
+ attemptCount Int @default(0) @map("attempt_count")
+ account Account? @relation(fields:[accountId],references:[id],onDelete:SetNull,onUpdate:NoAction)
+ proposals RoomProposal[] @relation("ProposalCreator")
+ approvals RoomProposal[] @relation("ProposalApprover")
+ coverage RoomProposal[] @relation("ProposalCoverage")
+ events RoomActivationEvent[]
+ @@index([revokedAt,id],map:"community_operators_expiry_idx")
+ @@map("community_operators")
+ @@schema("identity")
+}
+model RoomProposal {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ data Json
+ state String @default("draft") @db.VarChar(16)
+ version Int @default(0)
+ proposedBy String? @map("proposed_by") @db.Uuid
+ approvedBy String? @map("approved_by") @db.Uuid
+ coverageBy String? @map("coverage_by") @db.Uuid
+ approvedAt DateTime? @map("approved_at") @db.Timestamptz(3)
+ coverageAt DateTime? @map("coverage_at") @db.Timestamptz(3)
+ gates Json @default("{}")
+ roomId String? @unique @map("room_id") @db.Uuid
+ createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+ updatedAt DateTime @default(dbgenerated("clock_timestamp()")) @map("updated_at") @db.Timestamptz(3)
+ redactedAt DateTime? @map("redacted_at") @db.Timestamptz(3)
+ proposer CommunityOperator? @relation("ProposalCreator",fields:[proposedBy],references:[id],onDelete:SetNull,onUpdate:NoAction)
+ approver CommunityOperator? @relation("ProposalApprover",fields:[approvedBy],references:[id],onDelete:SetNull,onUpdate:NoAction)
+ responsible CommunityOperator? @relation("ProposalCoverage",fields:[coverageBy],references:[id],onDelete:SetNull,onUpdate:NoAction)
+ room Room? @relation(fields:[roomId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ events RoomActivationEvent[]
+ receipts RoomActivationReceipt[]
+ @@index([state,createdAt(sort:Desc),id(sort:Desc)],map:"room_proposals_queue_idx")
+ @@map("room_proposals")
+ @@schema("identity")
+}
+model RoomActivationEvent {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ proposalId String? @map("proposal_id") @db.Uuid
+ operatorId String? @map("operator_id") @db.Uuid
+ action String @db.VarChar(32)
+ fromState String? @map("from_state") @db.VarChar(16)
+ toState String? @map("to_state") @db.VarChar(16)
+ version Int
+ reason String @db.VarChar(32)
+ createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+ proposal RoomProposal? @relation(fields:[proposalId],references:[id],onDelete:SetNull,onUpdate:NoAction)
+ operator CommunityOperator? @relation(fields:[operatorId],references:[id],onDelete:SetNull,onUpdate:NoAction)
+ @@index([proposalId,createdAt(sort:Desc),id(sort:Desc)],map:"room_activation_events_proposal_idx")
+ @@index([createdAt,id],map:"room_activation_events_expiry_idx")
+ @@map("room_activation_events")
+ @@schema("identity")
+}
+model RoomActivationReceipt {
+ accountId String @map("account_id") @db.Uuid
+ requestId String @map("request_id") @db.Uuid
+ proposalId String @map("proposal_id") @db.Uuid
+ digest String
+ createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+ account Account @relation(fields:[accountId],references:[id],onDelete:Cascade,onUpdate:NoAction)
+ proposal RoomProposal @relation(fields:[proposalId],references:[id],onDelete:Cascade,onUpdate:NoAction)
+ @@id([accountId,requestId])
+ @@index([createdAt,accountId,requestId],map:"room_activation_receipts_expiry_idx")
+ @@map("room_activation_receipts")
+ @@schema("identity")
+}
+
+model StructuredPost {
+ followUpCreatedAt DateTime? @map("follow_up_created_at") @db.Timestamptz(3)
+ followUpEditedAt DateTime? @map("follow_up_edited_at") @db.Timestamptz(3)
+ postId String @id @map("post_id") @db.Uuid
+ kind String @db.VarChar(16)
+ fieldId String? @map("field_id") @db.Uuid
+ metadata Json
+ version Int @default(0)
+ createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+ updatedAt DateTime @default(dbgenerated("clock_timestamp()")) @map("updated_at") @db.Timestamptz(3)
+ editedAt DateTime? @map("edited_at") @db.Timestamptz(3)
+ searchDocument Unsupported("tsvector") @default(dbgenerated("''::tsvector")) @map("search_document")
+ post Post @relation(fields:[postId],references:[id],onDelete:Cascade,onUpdate:NoAction)
+ field Field? @relation(fields:[fieldId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ @@index([kind,createdAt(sort:Desc),postId(sort:Desc)],map:"structured_created_idx")
+ @@index([fieldId,createdAt(sort:Desc),postId(sort:Desc)],map:"structured_field_idx")
+ @@index([searchDocument],type:Gin,map:"structured_search_idx")
+ @@map("structured_posts")
+ @@schema("community")
+}
+model StructuredReportEvidence {
+ postId String @map("post_id") @db.Uuid
+ revision Int
+ title String @db.VarChar(150)
+ body String @db.VarChar(3000)
+ kind String @db.VarChar(16)
+ metadata Json
+ createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+ expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+ post Post @relation(fields:[postId],references:[id],onDelete:Cascade,onUpdate:NoAction)
+ @@id([postId,revision])
+ @@index([expiresAt,postId,revision],map:"structured_evidence_expiry_idx")
+ @@map("structured_report_evidence")
+ @@schema("identity")
+}
+model StructuredEditRequest {
+ accountId String @map("account_id") @db.Uuid
+ requestId String @map("request_id") @db.Uuid
+ postId String @map("post_id") @db.Uuid
+ payloadHash String @map("payload_hash") @db.Char(64)
+ expectedRevision Int @map("expected_revision")
+ appliedRevision Int @map("applied_revision")
+ changed Boolean
+ createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+ expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+ account Account @relation(fields:[accountId],references:[id],onDelete:Cascade,onUpdate:NoAction)
+ post Post @relation(fields:[postId],references:[id],onDelete:Cascade,onUpdate:NoAction)
+ @@id([accountId,requestId])
+ @@index([expiresAt,accountId,requestId],map:"structured_edit_expiry_idx")
+ @@index([postId],map:"structured_edit_post_idx")
+ @@map("structured_edit_requests")
+ @@schema("identity")
+}
+
+model CareerShelf {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ accountId String @map("account_id") @db.Uuid
+ name String
+ description String
+ version Int @default(0)
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+ updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+ account Account @relation(fields:[accountId],references:[id],onDelete:Cascade,onUpdate:NoAction)
+ items SavedPost[]
+ @@unique([accountId,id])
+ @@map("career_shelves")
+ @@schema("identity")
+}
+model ShelfRequest {
+ accountId String @map("account_id") @db.Uuid
+ requestId String @map("request_id") @db.Uuid
+ payloadHash String @map("payload_hash")
+ result Json
+ expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+ account Account @relation(fields:[accountId],references:[id],onDelete:Cascade,onUpdate:NoAction)
+ @@id([accountId,requestId])
+ @@index([expiresAt],map:"shelf_requests_expiry_idx")
+ @@map("shelf_requests")
+ @@schema("identity")
+}

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "plan": "pro",
+  "region": "us-east4-eqdc4a",
+  "durationHours": 24,
+  "spendCeilingUsd": 35,
+  "subscriptionUsd": 20,
+  "taxAndDelayReserveUsd": 5,
+  "priorWorkspaceUsageMustBeZero": true,
+  "syntheticOnly": true,
+  "publicDatabase": false,
+  "publicApplication": false,
+  "computeAlertUsd": 5,
+  "computeHardLimitUsd": 10,
+  "agentAlertUsd": 0.01,
+  "agentHardLimitUsd": 0.01,
+  "resources": [
+    {"role": "application", "cpu": 1, "memoryGb": 1, "hours": 8, "volumeGb": 0},
+    {"role": "postgres", "cpu": 1, "memoryGb": 1, "hours": 24, "volumeGb": 10},
+    {"role": "maintenance", "cpu": 0.5, "memoryGb": 0.5, "hours": 2, "volumeGb": 0},
+    {"role": "restore", "cpu": 1, "memoryGb": 1, "hours": 2, "volumeGb": 10}
+  ],
+  "snapshotGb": 2,
+  "pitrGb": 5,
+  "egressGb": 2
+}

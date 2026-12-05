@@ -1,0 +1,6 @@
+.form .reflections textarea,.form .choices textarea { min-height:96px; }
+.actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+.actions a { display:inline-flex; align-items:center; min-height:44px; }
+
+.content { max-width:70ch; min-width:0; overflow-wrap:anywhere; }
+.content ol { padding-inline-start:24px; }
